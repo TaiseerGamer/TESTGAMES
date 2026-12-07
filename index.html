@@ -1,167 +1,141 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coin Clicker - Food Boxes | v0.0.0</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Box Simulator v0.0.1</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-glow"></div>
 
-  <header class="topbar">
-    <div class="logo">
-      <span class="logo-coin">🪙</span>
-      <div>
-        <h1>Coin Clicker <span class="muted">- Food Boxes</span></h1>
-        <p>Click the coin. Open boxes. Collect them all.</p>
-      </div>
-    </div>
-    <div class="top-right">
-      <span class="version">v0.0.0</span>
-      <button id="resetBtn" class="ghost-btn">Reset</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Stats -->
-    <section class="stats-bar">
-      <div class="stat">
-        <span class="stat-label">💰 Money</span>
-        <strong id="moneyDisplay">$0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">👆 Clicks</span>
-        <strong id="clicksDisplay">0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">📦 Boxes Opened</span>
-        <strong id="boxesDisplay">0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">🏆 Best Pull</span>
-        <strong id="bestDisplay">—</strong>
-      </div>
-    </section>
-
-    <!-- Coin -->
-    <section class="coin-section">
-      <div class="coin-wrap">
-        <button id="coinBtn" class="coin" aria-label="Click coin to earn money">
-          <span class="coin-inner">$</span>
-          <span class="coin-shine"></span>
-        </button>
-        <div id="floatLayer" class="float-layer"></div>
-      </div>
-      <h2>Tap the coin to earn!</h2>
-      <p class="hint">Each click = <b>+$1</b> &nbsp;•&nbsp; Save up and open a box below</p>
-      <div class="combo">
-        <span id="comboText">Keep clicking!</span>
-      </div>
-    </section>
-
-    <!-- Boxes -->
-    <section>
-      <div class="section-head">
-        <h2>📦 Food Boxes</h2>
-        <p>The more expensive, the more luck!</p>
-      </div>
-
-      <div class="boxes">
-        <article class="box-card snack">
-          <div class="box-emoji">📦</div>
-          <span class="box-tag">STARTER</span>
-          <h3>Snack Box</h3>
-          <p class="box-desc">Cheap and cheerful. Great to start.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>70% Common</span>
-            <span><i class="dot rare"></i>22% Rare</span>
-            <span><i class="dot epic"></i>7% Epic</span>
-            <span><i class="dot legendary"></i>1% Legendary</span>
-          </div>
-          <button class="buy-btn" data-box="snack">Open for $25</button>
-        </article>
-
-        <article class="box-card feast">
-          <div class="box-emoji">🎁</div>
-          <span class="box-tag">POPULAR</span>
-          <h3>Feast Box</h3>
-          <p class="box-desc">Better luck inside. Real chance at Legendary.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>45% Common</span>
-            <span><i class="dot rare"></i>32% Rare</span>
-            <span><i class="dot epic"></i>16% Epic</span>
-            <span><i class="dot legendary"></i>6% Legendary</span>
-            <span><i class="dot mythic"></i>1% Mythic</span>
-          </div>
-          <button class="buy-btn" data-box="feast">Open for $100</button>
-        </article>
-
-        <article class="box-card royal">
-          <div class="box-emoji">👑</div>
-          <span class="box-tag">BEST LUCK 👑</span>
-          <h3>Royal Box</h3>
-          <p class="box-desc">The most expensive, the most luck!</p>
-          <div class="odds">
-            <span><i class="dot common"></i>15% Common</span>
-            <span><i class="dot rare"></i>30% Rare</span>
-            <span><i class="dot epic"></i>30% Epic</span>
-            <span><i class="dot legendary"></i>18% Legendary</span>
-            <span><i class="dot mythic"></i>7% Mythic</span>
-          </div>
-          <button class="buy-btn gold" data-box="royal">Open for $300</button>
-        </article>
-      </div>
-      <p id="shopMessage" class="shop-message"></p>
-    </section>
-
-    <!-- Collection -->
-    <section class="collection-section">
-      <div class="section-head">
-        <div>
-          <h2>🍽️ Your Collection</h2>
-          <p id="collectionCount">0 / 24 foods unlocked</p>
+    <!-- WINTER EVENT COUNTDOWN -->
+    <div class="winter-banner">
+        <div class="winter-icon">❄️</div>
+        <div class="winter-info">
+            <h2>WINTER EVENT</h2>
+            <p id="eventStatus">The Winter Event starts in:</p>
+            <div id="countdown" class="countdown">
+                <div><strong id="days">00</strong><span>Days</span></div>
+                <div><strong id="hours">00</strong><span>Hours</span></div>
+                <div><strong id="minutes">00</strong><span>Minutes</span></div>
+                <div><strong id="seconds">00</strong><span>Seconds</span></div>
+            </div>
+            <p class="event-time">December 8, 2026 • 1:00 AM EST</p>
         </div>
-        <div class="filters">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="Common">Common</button>
-          <button class="filter-btn" data-filter="Rare">Rare</button>
-          <button class="filter-btn" data-filter="Epic">Epic</button>
-          <button class="filter-btn" data-filter="Legendary">Legendary</button>
-          <button class="filter-btn" data-filter="Mythic">Mythic</button>
-        </div>
-      </div>
-      <div class="progress">
-        <div id="progressBar" class="progress-fill"></div>
-      </div>
-      <div id="collectionGrid" class="collection-grid"></div>
-    </section>
-
-    <footer>
-      <p>Coin Clicker - Food Boxes • Update <b>v0.0.0</b> • Made for fun - collect them all!</p>
-    </footer>
-  </main>
-
-  <!-- Reveal Modal -->
-  <div id="modal" class="modal hidden">
-    <div class="modal-backdrop" id="modalBackdrop"></div>
-    <div class="modal-card" id="modalCard">
-      <button id="closeModal" class="close-btn">✕</button>
-      <p class="modal-label" id="modalBoxName">You opened a Snack Box!</p>
-      <div id="revealEmoji" class="reveal-emoji">🍎</div>
-      <span id="revealRarity" class="rarity-badge common">COMMON</span>
-      <h3 id="revealName">Apple</h3>
-      <p id="revealFlavor" class="flavor">Crunchy and fresh.</p>
-      <p id="revealBonus" class="bonus hidden"></p>
-      <div id="confetti" class="confetti hidden">✨ 🎉 ✨ 🎉 ✨</div>
-      <div class="modal-actions">
-        <button id="openAnotherBtn" class="primary-btn">Open Another</button>
-        <button id="keepBtn" class="secondary-btn">Keep & Close</button>
-      </div>
-      <p class="modal-hint">Tip: Duplicates give you a cash bonus!</p>
+        <div class="winter-icon">🎄</div>
     </div>
-  </div>
 
-  <script src="script.js"></script>
+    <header>
+        <h1>🍔 Food Box Simulator</h1>
+        <p>Click coins, open boxes, and collect foods!</p>
+        <span class="version">VERSION 0.0.1</span>
+    </header>
+
+    <main>
+
+        <section class="stats">
+            <div class="stat">
+                <span>💰 Money</span>
+                <strong id="money">$0</strong>
+            </div>
+
+            <div class="stat">
+                <span>🍔 Foods Unlocked</span>
+                <strong id="foodCount">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>📦 Boxes Opened</span>
+                <strong id="boxCount">0</strong>
+            </div>
+        </section>
+
+        <section class="clicker">
+            <h2>Earn Money</h2>
+            <p>Click the coin to earn money!</p>
+
+            <button id="coinButton" class="coin">🪙</button>
+
+            <h3>+$<span id="clickValue">1</span> per click</h3>
+        </section>
+
+        <section class="shop">
+            <h2>📦 Food Boxes Shop</h2>
+            <p>More expensive boxes have better luck!</p>
+
+            <div class="box-container">
+
+                <div class="box-card basic">
+                    <div class="box-icon">📦</div>
+                    <h3>Basic Box</h3>
+                    <p class="price">$25</p>
+                    <p>Luck: Normal</p>
+                    <p>Good for beginners!</p>
+                    <button onclick="openBox('basic')">Open Box</button>
+                </div>
+
+                <div class="box-card premium">
+                    <div class="box-icon">🎁</div>
+                    <h3>Premium Box</h3>
+                    <p class="price">$100</p>
+                    <p>Luck: x1.7</p>
+                    <p>Better rare food chances!</p>
+                    <button onclick="openBox('premium')">Open Box</button>
+                </div>
+
+                <div class="box-card legendary">
+                    <div class="box-icon">💎</div>
+                    <h3>Legendary Box</h3>
+                    <p class="price">$300</p>
+                    <p>Luck: x2.6</p>
+                    <p>Best chances for rare foods!</p>
+                    <button onclick="openBox('legendary')">Open Box</button>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="result-section">
+            <h2>🎉 Box Opening Result</h2>
+            <div id="result" class="result">
+                <p>Open a box to discover a food!</p>
+            </div>
+        </section>
+
+        <section class="collection">
+            <h2>📚 Your Food Collection</h2>
+            <p>Collect every food and discover all rarities!</p>
+            <div id="foodCollection" class="food-grid"></div>
+        </section>
+
+        <section class="patch-notes">
+            <h2>📋 Update Log</h2>
+            <div class="patch-card">
+                <h3>❄️ Version 0.0.1 - Winter Countdown Update</h3>
+                <p>• Added Winter Event countdown.</p>
+                <p>• Added winter-themed interface.</p>
+                <p>• Added event starting notification.</p>
+                <p>• Small interface improvements.</p>
+            </div>
+            <div class="patch-card old">
+                <h3>🍔 Version 0.0.0 - Initial Release</h3>
+                <p>• Added coin clicker.</p>
+                <p>• Added 3 food boxes.</p>
+                <p>• Added 30 collectible foods.</p>
+                <p>• Added 6 rarities.</p>
+                <p>• Added automatic saving.</p>
+            </div>
+        </section>
+
+        <footer>
+            <button id="resetButton" class="reset">Reset Game</button>
+            <p>Food Box Simulator © 2026</p>
+            <p>Version 0.0.1</p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
 </body>
 </html>
