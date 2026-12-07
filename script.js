@@ -1,579 +1,238 @@
-
-// =====================================
-// FOOD BOX SIMULATOR v0.0.1
-// WINTER COUNTDOWN UPDATE
-// =====================================
-
-// =====================================
-// GAME DATA
-// =====================================
-
+// Game State
 let money = 0;
-let boxesOpened = 0;
-let inventory = {};
 let clickValue = 1;
+let unlockedFoods = new Set();
 
-// =====================================
-// WINTER EVENT COUNTDOWN
-// December 8, 2026 - 1:00 AM EST
-// =====================================
+// Target Date: December 19, 2026 at 12:00 PM EST (UTC-5)
+const WINTER_EVENT_TARGET = new Date('2026-12-19T12:00:00-05:00').getTime();
 
-const winterEventDate = new Date(
-    "2026-12-19T12:00:00-05:00"
-);
+// Food Database with Rarities and Click Power Bonuses
+const foods = [
+    { id: 'apple', name: 'Crisp Apple', emoji: '🍎', rarity: 'Common', bonus: 1 },
+    { id: 'bread', name: 'Fresh Bread', emoji: '🍞', rarity: 'Common', bonus: 1 },
+    { id: 'banana', name: 'Ripe Banana', emoji: '🍌', rarity: 'Common', bonus: 1 },
+    { id: 'cheese', name: 'Cheddar Wedge', emoji: '🧀', rarity: 'Common', bonus: 2 },
+    
+    { id: 'burger', name: 'Double Burger', emoji: '🍔', rarity: 'Rare', bonus: 4 },
+    { id: 'pizza', name: 'Pepperoni Pizza', emoji: '🍕', rarity: 'Rare', bonus: 5 },
+    { id: 'taco', name: 'Spicy Taco', emoji: '🌮', rarity: 'Rare', bonus: 5 },
+    
+    { id: 'sushi', name: 'Dragon Roll', emoji: '🍣', rarity: 'Epic', bonus: 12 },
+    { id: 'ramen', name: 'Tonkotsu Ramen', emoji: '🍜', rarity: 'Epic', bonus: 15 },
+    { id: 'steak', name: 'Wagyu Steak', emoji: '🥩', rarity: 'Epic', bonus: 18 },
+    
+    { id: 'cake', name: 'Golden Cake', emoji: '🎂', rarity: 'Legendary', bonus: 40 },
+    { id: 'ambrosia', name: 'Royal Feast', emoji: '👑', rarity: 'Legendary', bonus: 75 }
+];
 
-function updateCountdown() {
-
-    const now = new Date();
-    const difference = winterEventDate - now;
-
-    const status = document.getElementById("eventStatus");
-    const countdown = document.getElementById("countdown");
-
-    if (difference <= 0) {
-
-        status.textContent = "THE WINTER EVENT IS LIVE!";
-        status.classList.add("event-live");
-
-        countdown.innerHTML = `
-            <div style="min-width:200px">
-                <strong>❄️ LIVE ❄️</strong>
-                <span>Winter Event Started!</span>
-            </div>
-        `;
-
-        return;
-    }
-
-    const days = Math.floor(
-        difference / (1000 * 60 * 60 * 24)
-    );
-
-    const hours = Math.floor(
-        (difference / (1000 * 60 * 60)) % 24
-    );
-
-    const minutes = Math.floor(
-        (difference / (1000 * 60)) % 60
-    );
-
-    const seconds = Math.floor(
-        (difference / 1000) % 60
-    );
-
-    document.getElementById("days").textContent =
-        String(days).padStart(2, "0");
-
-    document.getElementById("hours").textContent =
-        String(hours).padStart(2, "0");
-
-    document.getElementById("minutes").textContent =
-        String(minutes).padStart(2, "0");
-
-    document.getElementById("seconds").textContent =
-        String(seconds).padStart(2, "0");
-}
-
-// Update every second
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-// =====================================
-// BOX SETTINGS
-// =====================================
-
-const boxes = {
-
-    basic: {
-        name: "Basic Box",
-        price: 25,
-        luck: 1
-    },
-
-    premium: {
-        name: "Premium Box",
-        price: 100,
-        luck: 1.7
-    },
-
-    legendary: {
-        name: "Legendary Box",
-        price: 300,
-        luck: 2.6
-    }
-
+// Loot Box Rarity Probabilities
+const boxOdds = {
+    basic:  { Common: 70, Rare: 25, Epic: 4,  Legendary: 1 },
+    silver: { Common: 35, Rare: 45, Epic: 15, Legendary: 5 },
+    golden: { Common: 5,  Rare: 35, Epic: 40, Legendary: 20 }
 };
 
-// =====================================
-// FOOD DATABASE
-// =====================================
+// DOM Elements
+const moneyEl = document.getElementById('money');
+const clickValueEl = document.getElementById('click-value');
+const coinBtn = document.getElementById('coin-btn');
+const coinWrapper = document.getElementById('coin-wrapper');
+const buyBtns = document.querySelectorAll('.buy-btn');
+const unboxResultEl = document.getElementById('unbox-result');
+const foodGridEl = document.getElementById('food-grid');
+const unlockedCountEl = document.getElementById('unlocked-count');
+const totalCountEl = document.getElementById('total-count');
+const countdownEl = document.getElementById('winter-countdown');
+const resetBtn = document.getElementById('reset-btn');
 
-const foods = [
-
-    // COMMON
-    { name: "Apple", emoji: "🍎", rarity: "Common" },
-    { name: "Banana", emoji: "🍌", rarity: "Common" },
-    { name: "Bread", emoji: "🍞", rarity: "Common" },
-    { name: "Cookie", emoji: "🍪", rarity: "Common" },
-    { name: "Carrot", emoji: "🥕", rarity: "Common" },
-    { name: "Potato", emoji: "🥔", rarity: "Common" },
-    { name: "Egg", emoji: "🥚", rarity: "Common" },
-    { name: "Donut", emoji: "🍩", rarity: "Common" },
-
-    // UNCOMMON
-    { name: "Burger", emoji: "🍔", rarity: "Uncommon" },
-    { name: "Pizza", emoji: "🍕", rarity: "Uncommon" },
-    { name: "Sandwich", emoji: "🥪", rarity: "Uncommon" },
-    { name: "Taco", emoji: "🌮", rarity: "Uncommon" },
-    { name: "Popcorn", emoji: "🍿", rarity: "Uncommon" },
-    { name: "Pancakes", emoji: "🥞", rarity: "Uncommon" },
-
-    // RARE
-    { name: "Sushi", emoji: "🍣", rarity: "Rare" },
-    { name: "Ramen", emoji: "🍜", rarity: "Rare" },
-    { name: "Steak", emoji: "🥩", rarity: "Rare" },
-    { name: "Shrimp", emoji: "🍤", rarity: "Rare" },
-    { name: "Ice Cream", emoji: "🍨", rarity: "Rare" },
-
-    // EPIC
-    { name: "Lobster", emoji: "🦞", rarity: "Epic" },
-    { name: "Birthday Cake", emoji: "🎂", rarity: "Epic" },
-    { name: "Chocolate Cake", emoji: "🍰", rarity: "Epic" },
-    { name: "Golden Apple", emoji: "🍏", rarity: "Epic" },
-
-    // LEGENDARY
-    { name: "Golden Burger", emoji: "🍔✨", rarity: "Legendary" },
-    { name: "Golden Pizza", emoji: "🍕✨", rarity: "Legendary" },
-    { name: "Royal Cake", emoji: "🎂👑", rarity: "Legendary" },
-
-    // MYTHIC
-    { name: "Rainbow Donut", emoji: "🍩🌈", rarity: "Mythic" },
-    { name: "Cosmic Burger", emoji: "🍔🌌", rarity: "Mythic" },
-    { name: "Galaxy Pizza", emoji: "🍕🌌", rarity: "Mythic" }
-
-];
-
-// =====================================
-// RARITY SETTINGS
-// =====================================
-
-const raritySettings = [
-
-    { name: "Common", weight: 55 },
-    { name: "Uncommon", weight: 25 },
-    { name: "Rare", weight: 12 },
-    { name: "Epic", weight: 5 },
-    { name: "Legendary", weight: 2.5 },
-    { name: "Mythic", weight: 0.5 }
-
-];
-
-// =====================================
-// SAVE GAME
-// =====================================
-
-function saveGame() {
-
-    const saveData = {
-        money,
-        boxesOpened,
-        inventory,
-        clickValue
-    };
-
-    localStorage.setItem(
-        "foodBoxSimulatorSave",
-        JSON.stringify(saveData)
-    );
-
-}
-
-// =====================================
-// LOAD GAME
-// =====================================
-
-function loadGame() {
-
-    const saved = localStorage.getItem(
-        "foodBoxSimulatorSave"
-    );
-
-    if (saved) {
-
-        try {
-
-            const data = JSON.parse(saved);
-
-            money = Math.max(0, Number(data.money) || 0);
-            boxesOpened = Math.max(0, Number(data.boxesOpened) || 0);
-            clickValue = Math.max(1, Number(data.clickValue) || 1);
-
-            if (
-                data.inventory &&
-                typeof data.inventory === "object" &&
-                !Array.isArray(data.inventory)
-            ) {
-
-                inventory = data.inventory;
-
-            }
-
-        } catch (error) {
-
-            console.error("Save loading error:", error);
-
-        }
-
-    }
-
+// Initialize Game
+function init() {
+    loadGame();
+    totalCountEl.textContent = foods.length;
+    recalculateClickPower();
+    renderInventory();
     updateUI();
-
+    
+    // Start Winter Countdown
+    updateWinterCountdown();
+    setInterval(updateWinterCountdown, 1000);
 }
 
-// =====================================
-// COIN CLICKER
-// =====================================
+// v0.0.1 Winter Event Countdown Timer
+function updateWinterCountdown() {
+    const now = Date.now();
+    const distance = WINTER_EVENT_TARGET - now;
 
-function earnMoney() {
-
-    money += clickValue;
-
-    updateUI();
-    saveGame();
-
-}
-
-document.getElementById("coinButton").addEventListener(
-    "click",
-    earnMoney
-);
-
-// =====================================
-// RANDOM RARITY
-// =====================================
-
-function getRandomRarity(luck) {
-
-    const weightedRarities = raritySettings.map(
-        (rarity, index) => {
-
-            const boostedWeight =
-                rarity.weight * Math.pow(luck, index * 0.85);
-
-            return {
-                name: rarity.name,
-                weight: boostedWeight
-            };
-
-        }
-    );
-
-    const totalWeight = weightedRarities.reduce(
-        (sum, rarity) => sum + rarity.weight,
-        0
-    );
-
-    let random = Math.random() * totalWeight;
-
-    for (const rarity of weightedRarities) {
-
-        random -= rarity.weight;
-
-        if (random <= 0) {
-            return rarity.name;
-        }
-
-    }
-
-    return "Common";
-
-}
-
-// =====================================
-// RANDOM FOOD
-// =====================================
-
-function getRandomFood(rarity) {
-
-    const availableFoods = foods.filter(
-        food => food.rarity === rarity
-    );
-
-    if (availableFoods.length === 0) {
-        return foods[0];
-    }
-
-    const randomIndex = Math.floor(
-        Math.random() * availableFoods.length
-    );
-
-    return availableFoods[randomIndex];
-
-}
-
-// =====================================
-// OPEN BOX
-// =====================================
-
-function openBox(boxType) {
-
-    const box = boxes[boxType];
-
-    if (!box) return;
-
-    if (money < box.price) {
-
-        showMessage(
-            "❌ Not Enough Money!",
-            `You need $${box.price} to open this box.`
-        );
-
+    if (distance <= 0) {
+        countdownEl.textContent = "🎉 THE WINTER EVENT IS LIVE! 🎉";
         return;
-
     }
 
-    // Deduct money
-    money -= box.price;
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-    // Generate food
-    const rarity = getRandomRarity(box.luck);
-    const food = getRandomFood(rarity);
+    const pad = (num) => String(num).padStart(2, '0');
+    countdownEl.textContent = `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s (Dec 19, 12 PM EST)`;
+}
 
-    // Add food to inventory
-    inventory[food.name] =
-        (inventory[food.name] || 0) + 1;
-
-    // Increase boxes opened
-    boxesOpened++;
-
-    // Show result
-    showFoodResult(food, box);
-
-    // Update game
-    updateUI();
-    updateCollection();
+// Click the Coin + Floating Text Effect
+coinBtn.addEventListener('click', (e) => {
+    money += clickValue;
+    spawnFloatingText(e);
     saveGame();
+    updateUI();
+});
 
+function spawnFloatingText(e) {
+    const floater = document.createElement('span');
+    floater.className = 'floating-text';
+    floater.textContent = `+$${clickValue}`;
+
+    const rect = coinWrapper.getBoundingClientRect();
+    const offsetX = (Math.random() - 0.5) * 30; // Slight random horizontal spread
+    const x = e.clientX - rect.left + offsetX;
+    const y = e.clientY - rect.top - 10;
+
+    floater.style.left = `${x}px`;
+    floater.style.top = `${y}px`;
+
+    coinWrapper.appendChild(floater);
+    setTimeout(() => floater.remove(), 800);
 }
 
-// =====================================
-// SHOW FOOD RESULT
-// =====================================
+// Buy a Box
+buyBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const boxType = btn.dataset.box;
+        const cost = parseInt(btn.dataset.cost, 10);
 
-function showFoodResult(food, box) {
+        if (money >= cost) {
+            money -= cost;
+            openBox(boxType);
+            saveGame();
+            updateUI();
+        }
+    });
+});
 
-    const result = document.getElementById("result");
+// Roll Rarity and Select Food
+function openBox(boxType) {
+    const odds = boxOdds[boxType];
+    const roll = Math.random() * 100;
+    let cumulative = 0;
+    let chosenRarity = 'Common';
 
-    const rarityClass = getRarityClass(food.rarity);
+    for (const [rarity, chance] of Object.entries(odds)) {
+        cumulative += chance;
+        if (roll < cumulative) {
+            chosenRarity = rarity;
+            break;
+        }
+    }
 
-    result.innerHTML = `
+    const possibleFoods = foods.filter(f => f.rarity === chosenRarity);
+    const wonFood = possibleFoods[Math.floor(Math.random() * possibleFoods.length)];
 
-        <p>🎉 You opened a ${box.name}!</p>
+    const isNew = !unlockedFoods.has(wonFood.id);
+    if (isNew) {
+        unlockedFoods.add(wonFood.id);
+        recalculateClickPower();
+        renderInventory();
+    }
 
-        <div class="result-food">
-            ${food.emoji}
-        </div>
-
-        <div class="result-name">
-            ${food.name}
-        </div>
-
-        <div class="result-rarity ${rarityClass}">
-            ${food.rarity.toUpperCase()}
-        </div>
-
-        <p>You unlocked ${food.name}!</p>
-
-        <p style="color:#f9cf54">
-            You now have ${inventory[food.name]}!
-        </p>
-
-    `;
-
-    const icon = result.querySelector(".result-food");
-
-    icon.style.animation = "none";
-    void icon.offsetWidth;
-    icon.style.animation = "reveal 0.5s ease";
-
+    showResult(wonFood, isNew);
 }
 
-// =====================================
-// MESSAGE SYSTEM
-// =====================================
-
-function showMessage(title, message) {
-
-    const result = document.getElementById("result");
-
-    result.innerHTML = `
-        <h3>${title}</h3>
-        <p>${message}</p>
-    `;
-
+// Recalculate Total Click Value
+function recalculateClickPower() {
+    let total = 1;
+    unlockedFoods.forEach(id => {
+        const food = foods.find(f => f.id === id);
+        if (food) total += food.bonus;
+    });
+    clickValue = total;
 }
 
-// =====================================
-// RARITY CLASSES
-// =====================================
+// Display Unboxing Result
+function showResult(food, isNew) {
+    unboxResultEl.className = `unbox-result rarity-${food.rarity}`;
+    void unboxResultEl.offsetWidth; 
 
-function getRarityClass(rarity) {
-
-    const classes = {
-
-        Common: "common",
-        Uncommon: "uncommon",
-        Rare: "rare",
-        Epic: "epic",
-        Legendary: "legendary-text",
-        Mythic: "mythic"
-
-    };
-
-    return classes[rarity] || "common";
-
+    if (isNew) {
+        unboxResultEl.innerHTML = `🎉 NEW UNLOCK! You got ${food.emoji} <strong>${food.name}</strong> (${food.rarity})! (+$${food.bonus}/click)`;
+    } else {
+        const refund = Math.max(1, Math.floor(food.bonus / 2));
+        money += refund;
+        unboxResultEl.innerHTML = `Duplicate ${food.emoji} <strong>${food.name}</strong> (${food.rarity}). Converted to +$${refund}!`;
+    }
 }
 
-// =====================================
-// UPDATE UI
-// =====================================
-
-function updateUI() {
-
-    document.getElementById("money").textContent =
-        "$" + money.toLocaleString();
-
-    const unlockedCount = foods.filter(
-        food => (inventory[food.name] || 0) > 0
-    ).length;
-
-    document.getElementById("foodCount").textContent =
-        unlockedCount + " / " + foods.length;
-
-    document.getElementById("boxCount").textContent =
-        boxesOpened;
-
-    document.getElementById("clickValue").textContent =
-        clickValue;
-
-}
-
-// =====================================
-// FOOD COLLECTION
-// =====================================
-
-function updateCollection() {
-
-    const collection = document.getElementById(
-        "foodCollection"
-    );
-
-    collection.innerHTML = "";
+// Render Food Collection Grid
+function renderInventory() {
+    foodGridEl.innerHTML = '';
+    unlockedCountEl.textContent = unlockedFoods.size;
 
     foods.forEach(food => {
+        const isUnlocked = unlockedFoods.has(food.id);
+        const card = document.createElement('div');
+        card.className = `food-card ${isUnlocked ? `rarity-${food.rarity}` : 'locked'}`;
 
-        const quantity = inventory[food.name] || 0;
-        const unlocked = quantity > 0;
-
-        const rarityClass = getRarityClass(food.rarity);
-
-        const borderClasses = {
-
-            Common: "common-border",
-            Uncommon: "uncommon-border",
-            Rare: "rare-border",
-            Epic: "epic-border",
-            Legendary: "legendary-border",
-            Mythic: "mythic-border"
-
-        };
-
-        const card = document.createElement("div");
-
-        card.className =
-            `food-card ${borderClasses[food.rarity]}`;
-
-        if (unlocked) {
-
-            card.innerHTML = `
-
-                <div class="food-icon">${food.emoji}</div>
-
-                <h3>${food.name}</h3>
-
-                <p class="${rarityClass}">
-                    ${food.rarity}
-                </p>
-
-                <p class="quantity">
-                    Owned: ${quantity}
-                </p>
-
-            `;
-
-        } else {
-
-            card.innerHTML = `
-
-                <div class="food-icon">❓</div>
-
-                <h3>???</h3>
-
-                <p class="${rarityClass}">
-                    ${food.rarity}
-                </p>
-
-                <p class="quantity">
-                    Not unlocked
-                </p>
-
-            `;
-
-        }
-
-        collection.appendChild(card);
-
+        card.innerHTML = `
+            <div class="food-emoji">${isUnlocked ? food.emoji : '❓'}</div>
+            <div class="food-name">${isUnlocked ? food.name : 'Locked'}</div>
+            <div class="food-rarity">${food.rarity}</div>
+            <div class="food-bonus">${isUnlocked ? `+$${food.bonus}/click` : '???'}</div>
+        `;
+        foodGridEl.appendChild(card);
     });
-
 }
 
-// =====================================
-// RESET GAME
-// =====================================
+// Update Numbers & Button States
+function updateUI() {
+    moneyEl.textContent = money.toLocaleString();
+    clickValueEl.textContent = clickValue.toLocaleString();
+    coinBtn.textContent = `+$${clickValue}`;
 
-document.getElementById("resetButton").addEventListener(
-    "click",
-    function() {
+    buyBtns.forEach(btn => {
+        const cost = parseInt(btn.dataset.cost, 10);
+        btn.disabled = money < cost;
+    });
+}
 
-        const confirmReset = confirm(
-            "Are you sure you want to reset your entire game?"
-        );
+// v0.0.1 Save / Load / Reset System
+function saveGame() {
+    const saveData = {
+        money,
+        unlockedFoods: Array.from(unlockedFoods)
+    };
+    localStorage.setItem('coinFoodCollector_v001', JSON.stringify(saveData));
+}
 
-        if (!confirmReset) return;
-
-        money = 0;
-        boxesOpened = 0;
-        inventory = {};
-        clickValue = 1;
-
-        localStorage.removeItem(
-            "foodBoxSimulatorSave"
-        );
-
-        updateUI();
-        updateCollection();
-
-        showMessage(
-            "🔄 Game Reset!",
-            "Your new food collection adventure starts now!"
-        );
-
+function loadGame() {
+    const saved = localStorage.getItem('coinFoodCollector_v001');
+    if (saved) {
+        try {
+            const data = JSON.parse(saved);
+            money = data.money || 0;
+            unlockedFoods = new Set(data.unlockedFoods || []);
+        } catch (e) {
+            console.error('Failed to load save data:', e);
+        }
     }
-);
+}
 
-// =====================================
-// START GAME
-// =====================================
+resetBtn.addEventListener('click', () => {
+    if (confirm('Are you sure you want to reset all your money and unlocked foods?')) {
+        localStorage.removeItem('coinFoodCollector_v001');
+        money = 0;
+        unlockedFoods.clear();
+        recalculateClickPower();
+        renderInventory();
+        updateUI();
+        unboxResultEl.className = 'unbox-result hidden';
+    }
+});
 
-loadGame();
-updateCollection();
+init();
