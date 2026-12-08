@@ -1,59 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Box Clicker v0.0.1</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snack Stash v0.0.1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="winter" class="winter">
+    <span class="w-title">❄️ Winter Event</span>
+    <span id="wLabel">starts in</span>
+    <span id="wTime" class="w-time">--</span>
+  </div>
 
-    <div class="winter-banner">
-        <h2>❄️ Winter Event Countdown</h2>
-        <div id="countdown">Loading...</div>
+  <header>
+    <h1>Snack Stash <span class="version">v0.0.1</span></h1>
+    <div class="money" aria-live="polite">$<span id="money">0</span></div>
+  </header>
+
+  <main>
+    <section class="panel coin-panel">
+      <h2>Tap the coin</h2>
+      <button id="coin" aria-label="Tap to earn money">$</button>
+      <p>+$<span id="perClick">1</span> per tap · <span id="taps">0</span> taps total</p>
+      <button id="upgrade" class="btn"></button>
+    </section>
+
+    <section class="panel">
+      <h2>Boxes</h2>
+      <div id="boxes"></div>
+    </section>
+
+    <section class="panel collection-panel">
+      <h2>Collection <span id="progress"></span></h2>
+      <div id="collection"></div>
+      <button id="reset" class="link">Reset progress</button>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div id="card" class="card">
+      <div id="resultIcon" class="result-icon"></div>
+      <h3 id="resultName"></h3>
+      <p id="resultRarity"></p>
+      <p id="resultNote"></p>
+      <button id="close" class="btn">Nice!</button>
     </div>
+  </div>
 
-    <h1>🍔 Food Box Clicker</h1>
-    <h3>Update v0.0.1</h3>
-
-    <div class="money-container">
-        $<span id="money">0</span>
-    </div>
-
-    <button id="coinBtn">🪙</button>
-
-    <p>Click the coin to earn money!</p>
-
-    <div class="shop">
-        <h2>Boxes</h2>
-
-        <button onclick="openBox('basic')">
-            📦 Basic Box ($50)
-        </button>
-
-        <button onclick="openBox('rare')">
-            🎁 Rare Box ($200)
-        </button>
-
-        <button onclick="openBox('epic')">
-            ✨ Epic Box ($500)
-        </button>
-    </div>
-
-    <div class="result">
-        <h2>Last Food</h2>
-        <p id="resultText">Nothing yet...</p>
-    </div>
-
-    <div class="inventory">
-        <h2>
-            Collection (<span id="foodCount">0</span>)
-        </h2>
-
-        <ul id="inventoryList"></ul>
-    </div>
-
-    <script src="script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
