@@ -1,213 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coin Clicker - Food Boxes | v0.0.1</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Box Clicker v0.0.1</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-glow"></div>
-  <div id="snowfall" class="snowfall" aria-hidden="true"></div>
 
-  <!-- v0.0.1 NEW: Winter Countdown Banner -->
-  <div class="winter-banner" id="winterBanner">
-    <div class="winter-left">
-      <span class="snow-icon">❄️</span>
-      <div>
-        <strong id="winterTitle">WINTER EVENT IN</strong>
-        <span id="winterSub">Starts 19 Dec 2026 • 12:00 PM EST</span>
-      </div>
+    <div class="winter-banner">
+        <h2>❄️ Winter Event Countdown</h2>
+        <div id="countdown">Loading...</div>
     </div>
-    <div class="countdown" id="countdown">
-      <div class="cd-box"><b id="cdDays">00</b><span>Days</span></div>
-      <div class="cd-sep">:</div>
-      <div class="cd-box"><b id="cdHours">00</b><span>Hours</span></div>
-      <div class="cd-sep">:</div>
-      <div class="cd-box"><b id="cdMins">00</b><span>Mins</span></div>
-      <div class="cd-sep">:</div>
-      <div class="cd-box"><b id="cdSecs">00</b><span>Secs</span></div>
-    </div>
-    <span class="winter-badge" id="winterBadge">❄️ SOON</span>
-  </div>
 
-  <header class="topbar">
-    <div class="logo">
-      <span class="logo-coin">🪙</span>
-      <div>
-        <h1>Coin Clicker <span class="muted">- Food Boxes</span></h1>
-        <p>Click the coin. Open boxes. Collect them all.</p>
-      </div>
-    </div>
-    <div class="top-right">
-      <span class="version">v0.0.1</span>
-      <span class="patch-tag">PATCH</span>
-      <button id="soundBtn" class="ghost-btn" title="Toggle sound">🔊 Sound: On</button>
-      <button id="resetBtn" class="ghost-btn">Reset</button>
-    </div>
-  </header>
+    <h1>🍔 Food Box Clicker</h1>
+    <h3>Update v0.0.1</h3>
 
-  <main class="container">
-    <!-- v0.0.1 IMPROVED: Stats -->
-    <section class="stats-bar">
-      <div class="stat">
-        <span class="stat-label">💰 Money</span>
-        <strong id="moneyDisplay">$0</strong>
-        <span class="stat-sub" id="perClickDisplay">Per click: +$1</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">👆 Clicks</span>
-        <strong id="clicksDisplay">0</strong>
-        <span class="stat-sub" id="totalEarnedDisplay">Earned: $0</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">📦 Boxes Opened</span>
-        <strong id="boxesDisplay">0</strong>
-        <span class="stat-sub" id="lastPullDisplay">Last pull: —</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">🏆 Best Pull</span>
-        <strong id="bestDisplay">—</strong>
-        <span class="stat-sub" id="saveStatus">Saved ✓</span>
-      </div>
-    </section>
+    <div class="money-container">
+        $<span id="money">0</span>
+    </div>
 
-    <!-- Coin -->
-    <section class="coin-section">
-      <div class="coin-wrap">
-        <button id="coinBtn" class="coin" aria-label="Click coin to earn money">
-          <span class="coin-inner">$</span>
-          <span class="coin-shine"></span>
+    <button id="coinBtn">🪙</button>
+
+    <p>Click the coin to earn money!</p>
+
+    <div class="shop">
+        <h2>Boxes</h2>
+
+        <button onclick="openBox('basic')">
+            📦 Basic Box ($50)
         </button>
-        <div id="floatLayer" class="float-layer"></div>
-        <!-- v0.0.1 NEW: Lucky Snowflake -->
-        <button id="snowflakeBtn" class="snowflake-btn hidden" title="Click for bonus!">❄️</button>
-      </div>
-      <h2>Tap the coin to earn!</h2>
-      <p class="hint">Each click = <b id="hintPerClick">+$1</b> &nbsp;•&nbsp; Save up and open a box below</p>
-      <div class="combo">
-        <span id="comboText">Keep clicking!</span>
-      </div>
-      <p class="winter-tip" id="winterTip">❄️ A Lucky Snowflake appears every ~25s — click it for +$25 bonus!</p>
-    </section>
 
-    <!-- Boxes -->
-    <section>
-      <div class="section-head">
-        <h2>📦 Food Boxes</h2>
-        <p>The more expensive, the more luck!</p>
-      </div>
+        <button onclick="openBox('rare')">
+            🎁 Rare Box ($200)
+        </button>
 
-      <div class="boxes">
-        <article class="box-card snack">
-          <div class="box-emoji">📦</div>
-          <span class="box-tag">STARTER</span>
-          <h3>Snack Box</h3>
-          <p class="box-desc">Cheap and cheerful. Great to start.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>70% Common</span>
-            <span><i class="dot rare"></i>22% Rare</span>
-            <span><i class="dot epic"></i>7% Epic</span>
-            <span><i class="dot legendary"></i>1% Legendary</span>
-          </div>
-          <button class="buy-btn" data-box="snack">Open for $25</button>
-        </article>
-
-        <article class="box-card feast">
-          <div class="box-emoji">🎁</div>
-          <span class="box-tag">POPULAR</span>
-          <h3>Feast Box</h3>
-          <p class="box-desc">Better luck inside. Real chance at Legendary.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>45% Common</span>
-            <span><i class="dot rare"></i>32% Rare</span>
-            <span><i class="dot epic"></i>16% Epic</span>
-            <span><i class="dot legendary"></i>6% Legendary</span>
-            <span><i class="dot mythic"></i>1% Mythic</span>
-          </div>
-          <button class="buy-btn" data-box="feast">Open for $100</button>
-        </article>
-
-        <article class="box-card royal">
-          <div class="box-emoji">👑</div>
-          <span class="box-tag">BEST LUCK 👑</span>
-          <h3>Royal Box</h3>
-          <p class="box-desc">The most expensive, the most luck!</p>
-          <div class="odds">
-            <span><i class="dot common"></i>15% Common</span>
-            <span><i class="dot rare"></i>30% Rare</span>
-            <span><i class="dot epic"></i>30% Epic</span>
-            <span><i class="dot legendary"></i>18% Legendary</span>
-            <span><i class="dot mythic"></i>7% Mythic</span>
-          </div>
-          <button class="buy-btn gold" data-box="royal">Open for $300</button>
-        </article>
-      </div>
-      <p id="shopMessage" class="shop-message"></p>
-      <p class="winter-note">❄️ <b>Winter foods are hiding in all boxes!</b> Hot Chocolate & Snowman Cookie — limited time!</p>
-    </section>
-
-    <!-- Collection -->
-    <section class="collection-section">
-      <div class="section-head">
-        <div>
-          <h2>🍽️ Your Collection</h2>
-          <p id="collectionCount">0 / 26 foods unlocked</p>
-        </div>
-        <div class="filters">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="Common">Common</button>
-          <button class="filter-btn" data-filter="Rare">Rare</button>
-          <button class="filter-btn" data-filter="Epic">Epic</button>
-          <button class="filter-btn" data-filter="Legendary">Legendary</button>
-          <button class="filter-btn" data-filter="Mythic">Mythic</button>
-          <button class="filter-btn winter-filter" data-filter="Winter">❄️ Winter</button>
-        </div>
-      </div>
-      <div class="progress">
-        <div id="progressBar" class="progress-fill"></div>
-      </div>
-      <div id="collectionGrid" class="collection-grid"></div>
-    </section>
-
-    <!-- v0.0.1 NEW: Patch Notes -->
-    <section class="patch-notes">
-      <h3>📝 v0.0.1 Patch Notes <span class="patch-tag small">PATCH UPDATE</span></h3>
-      <ul>
-        <li><b>NEW:</b> ❄️ Winter Countdown on top — counts down to <b>19 Dec 2026, 12:00 PM EST</b>. When it hits zero, Winter Event goes LIVE and clicks give <b>+$2</b>!</li>
-        <li><b>NEW:</b> ❄️ Snowfall effect + Lucky Snowflake bonus (click it for +$25, +$50 during Winter Event)</li>
-        <li><b>NEW:</b> 2 Winter foods: Hot Chocolate (Rare) & Snowman Cookie (Epic) — hiding in all boxes</li>
-        <li><b>NEW:</b> Sound toggle 🔊, Total Earned stat, Last Pull stat, Save indicator</li>
-        <li><b>IMPROVED:</b> Buttons grey out when you can't afford a box, duplicate count (x2, x3) shown, better mobile layout, smoother coin animation</li>
-      </ul>
-    </section>
-
-    <footer>
-      <p>Coin Clicker - Food Boxes • Update <b>v0.0.1</b> • Winter Event starts 19 Dec 2026, 12PM EST ❄️</p>
-    </footer>
-  </main>
-
-  <!-- Reveal Modal -->
-  <div id="modal" class="modal hidden">
-    <div class="modal-backdrop" id="modalBackdrop"></div>
-    <div class="modal-card" id="modalCard">
-      <button id="closeModal" class="close-btn">✕</button>
-      <p class="modal-label" id="modalBoxName">You opened a Snack Box!</p>
-      <div id="revealEmoji" class="reveal-emoji">🍎</div>
-      <span id="revealRarity" class="rarity-badge common">COMMON</span>
-      <span id="revealWinter" class="winter-pill hidden">❄️ WINTER</span>
-      <h3 id="revealName">Apple</h3>
-      <p id="revealFlavor" class="flavor">Crunchy and fresh.</p>
-      <p id="revealBonus" class="bonus hidden"></p>
-      <div id="confetti" class="confetti hidden">✨ 🎉 ✨ 🎉 ✨</div>
-      <div class="modal-actions">
-        <button id="openAnotherBtn" class="primary-btn">Open Another</button>
-        <button id="keepBtn" class="secondary-btn">Keep & Close</button>
-      </div>
-      <p class="modal-hint">Tip: Duplicates give you a cash bonus!</p>
+        <button onclick="openBox('epic')">
+            ✨ Epic Box ($500)
+        </button>
     </div>
-  </div>
 
-  <script src="script.js"></script>
+    <div class="result">
+        <h2>Last Food</h2>
+        <p id="resultText">Nothing yet...</p>
+    </div>
+
+    <div class="inventory">
+        <h2>
+            Collection (<span id="foodCount">0</span>)
+        </h2>
+
+        <ul id="inventoryList"></ul>
+    </div>
+
+    <script src="script.js"></script>
+
 </body>
 </html>
