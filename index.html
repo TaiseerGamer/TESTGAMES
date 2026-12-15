@@ -1,180 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Food Box Simulator v0.0.2</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coin Clicker & Food Boxes (v0.0.2 - Winter Update)</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="event-banner winter-banner">
-    <div class="event-icon">❄️</div>
-    <div class="event-info">
-      <h2>WINTER EVENT</h2>
-      <p id="winterStatus">The Winter Event starts in:</p>
-      <div id="winterCountdown" class="countdown">
-        <div><strong id="winterDays">00</strong><span>Days</span></div>
-        <div><strong id="winterHours">00</strong><span>Hours</span></div>
-        <div><strong id="winterMinutes">00</strong><span>Minutes</span></div>
-        <div><strong id="winterSeconds">00</strong><span>Seconds</span></div>
-      </div>
-      <p class="event-time">December 19, 2026 • 12:00 PM EST — January 2, 2027 • 12:00 PM EST</p>
+    <!-- Ambient Falling Snow -->
+    <div class="snow-container" aria-hidden="true">
+        <div class="snow">❄</div><div class="snow">❅</div><div class="snow">❆</div>
+        <div class="snow">❄</div><div class="snow">❅</div><div class="snow">❆</div>
+        <div class="snow">❄</div><div class="snow">❅</div><div class="snow">❆</div>
     </div>
-    <div class="event-icon">⛄</div>
-  </div>
 
-  <div class="event-banner christmas-banner">
-    <div class="event-icon">🎄</div>
-    <div class="event-info">
-      <h2>CHRISTMAS FEATURE UPDATE</h2>
-      <p id="christmasStatus">The update starts in:</p>
-      <div id="christmasCountdown" class="countdown">
-        <div><strong id="christmasDays">00</strong><span>Days</span></div>
-        <div><strong id="christmasHours">00</strong><span>Hours</span></div>
-        <div><strong id="christmasMinutes">00</strong><span>Minutes</span></div>
-        <div><strong id="christmasSeconds">00</strong><span>Seconds</span></div>
-      </div>
-      <p class="event-time">December 26, 2026 • 12:00 PM EST</p>
+    <div class="container">
+        <!-- v0.0.2 Active Winter Event & Part 2 Countdowns -->
+        <div class="event-hub">
+            <div class="winter-banner">
+                <div class="timer-row">
+                    <span>❄️ <strong>WINTER EVENT ACTIVE — ENDS IN:</strong></span>
+                    <span id="winter-end-countdown" class="countdown-val">Loading...</span>
+                </div>
+                <div class="timer-row part2-row">
+                    <span>🎄 <strong>PART 2 (CHRISTMAS UPDATE) STARTS IN:</strong></span>
+                    <span id="part2-countdown" class="countdown-val">Loading...</span>
+                </div>
+            </div>
+            <div class="event-disclaimer">
+                ℹ️ <strong>Disclaimer:</strong> This seasonal event is strictly for introducing new gameplay features and limited-time items, and is not intended as a holiday or religious celebration.
+            </div>
+        </div>
+
+        <header>
+            <div class="title-row">
+                <h1>Coin & Food Collector</h1>
+                <span class="version-badge" title="Update v0.0.2: Winter Event Live, Frostbite Crate, Winter Foods & Part 2 Countdown!">v0.0.2</span>
+            </div>
+            <div class="stats">
+                <div class="balance-box">Balance: $<span id="money">0</span></div>
+                <div class="click-power">Click Value: $<span id="click-value">1</span> <span class="winter-boost">(❄️ 1.5x Event Boost!)</span></div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Coin Clicking Section -->
+            <section class="coin-section">
+                <div class="coin-wrapper" id="coin-wrapper">
+                    <button id="coin-btn" title="Click for cash!">+$1</button>
+                </div>
+                <p>Click the frosted coin to earn 1.5x Winter Event cash!</p>
+            </section>
+
+            <!-- Loot Boxes Section -->
+            <section class="shop-section">
+                <h2>Food Boxes</h2>
+                <div class="boxes-grid">
+                    <div class="box-card">
+                        <h3>Cardboard Box</h3>
+                        <p class="odds">Common: 70% | Rare: 25% | Epic: 4% | Legendary: 1%</p>
+                        <button class="buy-btn" data-box="basic" data-cost="10">Buy ($10)</button>
+                    </div>
+                    <div class="box-card">
+                        <h3>Silver Lunchbox</h3>
+                        <p class="odds">Common: 35% | Rare: 45% | Epic: 15% | Legendary: 5%</p>
+                        <button class="buy-btn" data-box="silver" data-cost="50">Buy ($50)</button>
+                    </div>
+                    <div class="box-card">
+                        <h3>Golden Feast</h3>
+                        <p class="odds">Common: 5% | Rare: 35% | Epic: 40% | Legendary: 20%</p>
+                        <button class="buy-btn" data-box="golden" data-cost="250">Buy ($250)</button>
+                    </div>
+                    <!-- v0.0.2 Limited Winter Box -->
+                    <div class="box-card winter-box">
+                        <span class="event-tag">LIMITED EVENT</span>
+                        <h3>❄️ Frostbite Crate</h3>
+                        <p class="odds">Winter Common: 45% | Winter Rare: 35% | Winter Epic: 15% | Mythic: 5%</p>
+                        <button class="buy-btn winter-buy-btn" data-box="winter" data-cost="150">Buy ($150)</button>
+                    </div>
+                </div>
+                <div id="unbox-result" class="unbox-result hidden"></div>
+            </section>
+
+            <!-- Unlocked Foods Inventory -->
+            <section class="inventory-section">
+                <h2>Unlocked Foods (<span id="unlocked-count">0</span> / <span id="total-count">0</span>)</h2>
+                <p class="subtitle">Each unique food permanently increases your base click value!</p>
+                <div id="food-grid" class="food-grid"></div>
+            </section>
+        </main>
+
+        <footer>
+            <span>Update v0.0.2 (Winter Event) • Progress Auto-Saved</span>
+            <button id="reset-btn" class="reset-btn">Reset Save</button>
+        </footer>
     </div>
-    <div class="event-icon">✨</div>
-  </div>
 
-  <header>
-    <h1>🍔 Food Box Simulator</h1>
-    <p>Click coins, open boxes, and collect foods!</p>
-    <span class="version">VERSION 0.0.2</span>
-  </header>
-
-  <main>
-    <section class="disclaimer">
-      <h2>⚠️ Event Disclaimer</h2>
-      <p>The Winter and Christmas events are game content updates designed to introduce new features, items, and gameplay experiences. They are not intended to represent or celebrate any real-world holiday or occasion.</p>
-    </section>
-
-    <section class="stats">
-      <div class="stat"><span>💰 Money</span><strong id="money">$0</strong></div>
-      <div class="stat"><span>🍔 Foods Unlocked</span><strong id="foodCount">0</strong></div>
-      <div class="stat"><span>📦 Boxes Opened</span><strong id="boxCount">0</strong></div>
-      <div class="stat event-stat"><span>❄️ Snowflakes</span><strong id="snowflakes">0</strong></div>
-    </section>
-
-    <section class="clicker">
-      <h2>Earn Money</h2>
-      <p>Click the coin to earn money!</p>
-      <button id="coinButton" class="coin" aria-label="Earn money">🪙</button>
-      <h3>+$<span id="clickValue">1</span> per click</h3>
-      <p class="small-note">Every 10 clicks earns 1 Snowflake while the Winter Event is active.</p>
-    </section>
-
-    <section class="shop">
-      <h2>📦 Food Boxes Shop</h2>
-      <p>More expensive boxes have better luck!</p>
-      <div class="box-container">
-        <div class="box-card basic">
-          <div class="box-icon">📦</div><h3>Basic Box</h3><p class="price">$25</p>
-          <p>Luck: Normal</p><p>Good for beginners!</p>
-          <button onclick="openBox('basic')">Open Box</button>
-        </div>
-        <div class="box-card premium">
-          <div class="box-icon">🎁</div><h3>Premium Box</h3><p class="price">$100</p>
-          <p>Luck: x1.7</p><p>Better rare food chances!</p>
-          <button onclick="openBox('premium')">Open Box</button>
-        </div>
-        <div class="box-card legendary">
-          <div class="box-icon">💎</div><h3>Legendary Box</h3><p class="price">$300</p>
-          <p>Luck: x2.6</p><p>Best chances for rare foods!</p>
-          <button onclick="openBox('legendary')">Open Box</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="winter-content" id="winterContent">
-      <div class="section-heading">
-        <div><h2>❄️ Winter Event Zone</h2><p>Limited-time content available during the Winter Event.</p></div>
-        <span class="event-pill" id="winterAvailability">COMING SOON</span>
-      </div>
-      <div class="event-grid">
-        <div class="event-panel">
-          <h3>🎁 Winter Box</h3>
-          <p>Open a special box for exclusive Winter Foods.</p>
-          <div class="winter-box-icon">🎁</div>
-          <p class="price snow-price">75 ❄️</p>
-          <button id="winterBoxButton" onclick="openWinterBox()">Open Winter Box</button>
-          <p class="small-note">Earn Snowflakes by opening regular boxes and completing quests.</p>
-        </div>
-        <div class="event-panel">
-          <h3>🛒 Winter Shop</h3>
-          <p>Exchange Snowflakes for useful upgrades.</p>
-          <div class="shop-item">
-            <div><strong>❄️ Click Power Upgrade</strong><span>Permanent +1 money per click</span></div>
-            <button id="upgradeButton" onclick="buyWinterUpgrade()">100 ❄️</button>
-          </div>
-          <p id="upgradeStatus" class="small-note">Upgrade owned: 0</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="quests-section" id="questsSection">
-      <h2>🎯 Daily Winter Quests</h2>
-      <p class="muted">Complete these tasks to earn extra Snowflakes. Quests refresh each day.</p>
-      <div class="quest-list">
-        <div class="quest-card">
-          <div><h3>📦 Box Opener</h3><p>Open 3 regular food boxes.</p><strong id="questBoxesProgress">0 / 3</strong></div>
-          <button id="questBoxesClaim" onclick="claimQuest('boxes')">Claim 40 ❄️</button>
-        </div>
-        <div class="quest-card">
-          <div><h3>🪙 Coin Collector</h3><p>Earn $100 from clicking.</p><strong id="questClicksProgress">0 / 100</strong></div>
-          <button id="questClicksClaim" onclick="claimQuest('clicks')">Claim 25 ❄️</button>
-        </div>
-      </div>
-      <p id="questResetNote" class="small-note">Quests are available during the Winter Event.</p>
-    </section>
-
-    <section class="result-section">
-      <h2>🎉 Box Opening Result</h2>
-      <div id="result" class="result"><p>Open a box to discover a food!</p></div>
-    </section>
-
-    <section class="collection">
-      <h2>📚 Your Food Collection</h2>
-      <p>Collect every food and discover all rarities!</p>
-      <div id="foodCollection" class="food-grid"></div>
-    </section>
-
-    <section class="collection winter-collection">
-      <h2>❄️ Winter Food Collection</h2>
-      <p>Discover all 10 limited Winter Foods before the event ends!</p>
-      <div id="winterCollection" class="food-grid"></div>
-    </section>
-
-    <section class="patch-notes">
-      <h2>📋 Update Log</h2>
-      <div class="patch-card">
-        <h3>❄️ Version 0.0.2 — The Winter Event</h3>
-        <p>• Added a limited Winter Event running for exactly two weeks.</p>
-        <p>• Added Snowflakes, a special event currency.</p>
-        <p>• Added the Winter Box with 10 exclusive foods.</p>
-        <p>• Added the Winter Shop and a permanent click-power upgrade.</p>
-        <p>• Added daily quests and a Winter Food Collection.</p>
-        <p>• Added a separate Christmas Feature Update countdown for December 26.</p>
-        <p>• Added an event disclaimer explaining the purpose of the updates.</p>
-      </div>
-      <div class="patch-card old">
-        <h3>⏳ Version 0.0.1 — Winter Countdown Update</h3>
-        <p>• Added Winter Event countdown.</p><p>• Added winter-themed interface.</p><p>• Added event starting notification.</p>
-      </div>
-      <div class="patch-card old">
-        <h3>🍔 Version 0.0.0 — Initial Release</h3>
-        <p>• Added coin clicker, 3 food boxes, 30 collectible foods, 6 rarities, and automatic saving.</p>
-      </div>
-    </section>
-
-    <footer>
-      <button id="resetButton" class="reset">Reset Game</button>
-      <p>Food Box Simulator © 2026</p>
-      <p>Version 0.0.2</p>
-    </footer>
-  </main>
-  <script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
