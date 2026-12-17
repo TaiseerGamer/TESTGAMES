@@ -1,211 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Food Box Clicker v0.0.2</title>
-
-    <link rel="stylesheet" href="style.css">
-
-    <script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snack Stash v0.0.2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
-    <header>
-        <h1>🍔 Food Box Clicker</h1>
-        <p class="version">Version 0.0.2</p>
-        <p>❄️ Winter Event Update</p>
-    </header>
-
-    <main>
-
-        <!-- EVENT COUNTDOWNS -->
-
-        <section class="event-panel">
-
-            <h2>❄️ Winter Event</h2>
-
-            <p id="winterCountdown">
-                Loading countdown...
-            </p>
-
-            <p id="winterStatus"></p>
-
-            <hr>
-
-            <h2>🎄 Christmas Event: Part 2</h2>
-
-            <p id="christmasCountdown">
-                Loading countdown...
-            </p>
-
-            <p id="christmasStatus"></p>
-
-            <div class="disclaimer">
-                ⚠️ Disclaimer: These events are for
-                introducing new game features and content,
-                not for celebrating holidays.
-            </div>
-
-        </section>
-
-
-        <!-- MONEY -->
-
-        <section class="money-panel">
-
-            <h2>💰 Your Money</h2>
-
-            <div class="money-display">
-                $<span id="money">0</span>
-            </div>
-
-            <button id="coinBtn" type="button">
-                🪙
-            </button>
-
-            <p>Click the coin to earn $1!</p>
-
-        </section>
-
-
-        <!-- SHOP -->
-
-        <section class="shop">
-
-            <h2>📦 Box Shop</h2>
-
-            <div class="box-grid">
-
-                <button
-                    class="box basic-box"
-                    data-box="basic"
-                    type="button"
-                >
-                    📦 Basic Box
-                    <span>$50</span>
-                </button>
-
-                <button
-                    class="box rare-box"
-                    data-box="rare"
-                    type="button"
-                >
-                    🎁 Rare Box
-                    <span>$200</span>
-                </button>
-
-                <button
-                    class="box epic-box"
-                    data-box="epic"
-                    type="button"
-                >
-                    ✨ Epic Box
-                    <span>$500</span>
-                </button>
-
-            </div>
-
-            <p>
-                More expensive boxes have better luck!
-            </p>
-
-            <p class="event-info">
-                ❄️ Seasonal foods can appear during
-                their respective events!
-            </p>
-
-        </section>
-
-
-        <!-- BOX RESULT -->
-
-        <section class="result-panel">
-
-            <h2>🎉 Latest Reward</h2>
-
-            <div id="resultText">
-                Open a box to discover food!
-            </div>
-
-        </section>
-
-
-        <!-- INVENTORY -->
-
-        <section class="inventory">
-
-            <h2>🎒 Your Inventory</h2>
-
-            <p>
-                Total Foods:
-                <span id="foodCount">0</span>
-            </p>
-
-            <div id="inventoryList"></div>
-
-        </section>
-
-
-        <!-- COLLECTION BOOK -->
-
-        <section class="collection">
-
-            <h2>📖 Collection Book</h2>
-
-            <p>
-                Discovered:
-                <span id="collectionCount">0</span>
-                /
-                <span id="collectionTotal">0</span>
-            </p>
-
-            <div id="collectionList"></div>
-
-        </section>
-
-
-        <!-- STATISTICS -->
-
-        <section class="statistics">
-
-            <h2>📊 Player Statistics</h2>
-
-            <p>
-                🪙 Total Clicks:
-                <span id="totalClicks">0</span>
-            </p>
-
-            <p>
-                📦 Boxes Opened:
-                <span id="boxesOpened">0</span>
-            </p>
-
-            <p>
-                💰 Total Money Earned:
-                $<span id="totalEarned">0</span>
-            </p>
-
-            <p>
-                💵 Foods Sold:
-                <span id="foodsSold">0</span>
-            </p>
-
-        </section>
-
-    </main>
-
-    <footer>
-
-        <p>🍔 Food Box Clicker</p>
-
-        <p>Update v0.0.2</p>
-
-        <p>Winter Event Edition ❄️</p>
-
-    </footer>
-
+  <div id="snow" class="snow" aria-hidden="true" hidden></div>
+
+  <div id="winter" class="winter">
+    <span class="w-title">❄️ Winter Event</span>
+    <span id="wLabel"></span>
+    <span id="wTime" class="w-time">--</span>
+    <p id="wPart2" class="w-line"></p>
+    <p class="w-note">⚠️ Disclaimer: this event is for new features, not for celebrating.</p>
+  </div>
+
+  <header>
+    <h1>Snack Stash <span class="version">v0.0.2</span></h1>
+    <div class="money" aria-live="polite">$<span id="money">0</span></div>
+  </header>
+
+  <main>
+    <section class="panel coin-panel">
+      <h2>Tap the coin</h2>
+      <button id="coin" aria-label="Tap to earn money">$</button>
+      <p>+$<span id="perClick">1</span> per tap · <span id="taps">0</span> taps total</p>
+      <button id="upgrade" class="btn"></button>
+    </section>
+
+    <section class="panel">
+      <h2>Boxes</h2>
+      <div id="boxes"></div>
+    </section>
+
+    <section class="panel collection-panel">
+      <h2>Collection <span id="progress"></span></h2>
+      <div id="collection"></div>
+      <button id="reset" class="link">Reset progress</button>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div id="card" class="card">
+      <div id="resultIcon" class="result-icon"></div>
+      <h3 id="resultName"></h3>
+      <p id="resultRarity"></p>
+      <p id="resultNote"></p>
+      <button id="close" class="btn">Nice!</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
