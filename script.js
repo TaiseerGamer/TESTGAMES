@@ -494,5 +494,7 @@ function updateEvent() {
   if (rate) rate.textContent = clickValue();
 }
 
+renderBoxes();
+renderAll();
 updateEvent();
 setInterval(updateEvent, 1000);

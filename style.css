@@ -1,4 +1,4 @@
-import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap');
 
 :root {
   --ink: #11162a;
@@ -722,3 +722,19 @@ kbd{padding:1px 6px;border:1px solid rgba(255,255,255,.2);border-radius:5px;back
 .box-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.event-grid{grid-template-columns:1fr}}
 @media (max-width:620px){.event-panel{padding:20px}.disclaimer{font-size:.62rem}}
+
+/* v0.0.2 hotfix: readable text everywhere */
+button, input, select, textarea { color: inherit; }
+h1, h2, h3, h4, p, strong, small, label, li, span, div { color: inherit; }
+.panel, .open-card, .event-card, .box-card, .food-card { color: var(--cream); }
+.box-name, .food-name, .event-card h3, .panel-heading h2 { color: var(--cream); }
+.box-tagline, .event-card p, .click-rate, .mini-stats span, .opening-hint, .result-text { color: var(--muted); }
+.event-card p.event-time { color: #ffe59a; }
+.event-card p.event-dates, .hint, .shop-footnote { color: #8e97ae; }
+.food-card.locked .food-name { color: #a2abc2; }
+.box-card:not(.affordable) .buy-button { color: #c3cadb; }
+.buy-button, .primary-button { color: #1a1204; }
+.coin-symbol { color: #8a4f00; }
+
+.mini-stats > div > span { display: block; }
+.mini-stats strong span { display: inline; margin: 0; color: inherit; font-size: inherit; }
