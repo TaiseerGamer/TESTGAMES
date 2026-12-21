@@ -1,334 +1,252 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coin Clicker - Food Boxes | v0.0.2</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Box Simulator v0.0.3</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-glow"></div>
-  <div id="snowfall" class="snowfall" aria-hidden="true"></div>
-
-  <!-- Winter Event Banner -->
-  <div class="winter-banner" id="winterBanner">
-    <div class="winter-left">
-      <span class="snow-icon">❄️</span>
-      <div>
-        <strong id="winterTitle">WINTER EVENT IN</strong>
-        <span id="winterSub">Starts 19 Dec 2026 - 12:00 PM EST - Ends 2 Jan 2027 - 12:00 PM EST</span>
+  <div class="event-banner winter-banner">
+    <div class="event-icon">❄️</div>
+    <div class="event-info">
+      <h2>WINTER EVENT</h2>
+      <p id="winterStatus">The Winter Event starts in:</p>
+      <div id="winterCountdown" class="countdown">
+        <div><strong id="winterDays">00</strong><span>Days</span></div>
+        <div><strong id="winterHours">00</strong><span>Hours</span></div>
+        <div><strong id="winterMinutes">00</strong><span>Minutes</span></div>
+        <div><strong id="winterSeconds">00</strong><span>Seconds</span></div>
       </div>
+      <p class="event-time">December 19, 2026 • 12:00 PM EST — January 2, 2027 • 12:00 PM EST</p>
     </div>
-    <div class="countdown-wrap">
-      <span class="cd-label" id="winterCdLabel">Starts in</span>
-      <div class="countdown">
-        <div class="cd-box"><b id="cdWDays">00</b><span>Days</span></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-box"><b id="cdWHours">00</b><span>Hours</span></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-box"><b id="cdWMins">00</b><span>Mins</span></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-box"><b id="cdWSecs">00</b><span>Secs</span></div>
-      </div>
-    </div>
-    <span class="winter-badge" id="winterBadge">❄️ SOON</span>
+    <div class="event-icon">⛄</div>
   </div>
 
-  <!-- Christmas Event Part 2 Banner -->
-  <div class="christmas-banner" id="christmasBanner">
-    <div class="winter-left">
-      <span class="snow-icon">🎄</span>
-      <div>
-        <strong id="christmasTitle">CHRISTMAS EVENT - PART 2 IN</strong>
-        <span id="christmasSub">Starts 26 Dec 2026 - 12:00 PM EST - Part 2 of Winter Event</span>
+  <div class="event-banner christmas-banner">
+    <div class="event-icon">🎄</div>
+    <div class="event-info">
+      <h2>CHRISTMAS FEATURE UPDATE</h2>
+      <p id="christmasStatus">The update starts in:</p>
+      <div id="christmasCountdown" class="countdown">
+        <div><strong id="christmasDays">00</strong><span>Days</span></div>
+        <div><strong id="christmasHours">00</strong><span>Hours</span></div>
+        <div><strong id="christmasMinutes">00</strong><span>Minutes</span></div>
+        <div><strong id="christmasSeconds">00</strong><span>Seconds</span></div>
       </div>
+      <p class="event-time">December 26, 2026 • 12:00 PM EST</p>
     </div>
-    <div class="countdown-wrap">
-      <span class="cd-label" id="christmasCdLabel">Starts in</span>
-      <div class="countdown">
-        <div class="cd-box"><b id="cdCDays">00</b><span>Days</span></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-box"><b id="cdCHours">00</b><span>Hours</span></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-box"><b id="cdCMins">00</b><span>Mins</span></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-box"><b id="cdCSecs">00</b><span>Secs</span></div>
-      </div>
-    </div>
-    <span class="christmas-badge" id="christmasBadge">🎄 PART 2</span>
+    <div class="event-icon">✨</div>
   </div>
 
-  <div class="disclaimer">
-    Disclaimer: This event is for new features and gameplay content only, not for celebrating.
-  </div>
-
-  <header class="topbar">
-    <div class="logo">
-      <span class="logo-coin">🪙</span>
-      <div>
-        <h1>Coin Clicker <span class="muted">- Food Boxes</span></h1>
-        <p>Click the coin. Open boxes. Collect them all.</p>
-      </div>
-    </div>
-    <div class="top-right">
-      <span class="version">v0.0.2</span>
-      <span class="patch-tag">WINTER EVENT</span>
-      <button id="soundBtn" class="ghost-btn">🔊 Sound: On</button>
-      <button id="resetBtn" class="ghost-btn">Reset</button>
-    </div>
+  <header>
+    <h1>🍔 Food Box Simulator</h1>
+    <p>Click coins, open boxes, and collect foods!</p>
+    <span class="version">VERSION 0.0.3</span>
   </header>
 
-  <main class="container">
-    <section class="stats-bar">
-      <div class="stat">
-        <span class="stat-label">💰 Money</span>
-        <strong id="moneyDisplay">$0</strong>
-        <span class="stat-sub" id="perClickDisplay">Per click: +$1</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">❄️ Snowflakes</span>
-        <strong id="snowDisplay">0</strong>
-        <span class="stat-sub" id="autoDisplay">Auto: +$0/sec</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">👆 Clicks</span>
-        <strong id="clicksDisplay">0</strong>
-        <span class="stat-sub" id="totalEarnedDisplay">Earned: $0</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">📦 Boxes Opened</span>
-        <strong id="boxesDisplay">0</strong>
-        <span class="stat-sub" id="lastPullDisplay">Last pull: -</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">🏆 Best Pull</span>
-        <strong id="bestDisplay">-</strong>
-        <span class="stat-sub" id="saveStatus">Saved ✓</span>
-      </div>
+  <main>
+    <section class="disclaimer">
+      <h2>⚠️ Event Disclaimer</h2>
+      <p>The Winter and Christmas events are game content updates designed to introduce new features, items, and gameplay experiences. They are not intended to represent or celebrate any real-world holiday or occasion.</p>
     </section>
 
-    <section class="coin-section">
-      <div class="coin-wrap">
-        <button id="coinBtn" class="coin" aria-label="Click coin to earn money">
-          <span class="coin-inner">$</span>
-          <span class="coin-shine"></span>
-        </button>
-        <div id="floatLayer" class="float-layer"></div>
-        <button id="snowflakeBtn" class="snowflake-btn hidden" title="Click for bonus!">❄️</button>
-      </div>
-      <h2>Tap the coin to earn!</h2>
-      <p class="hint">Each click = <b id="hintPerClick">+$1</b> &nbsp;•&nbsp; Every 50 clicks = +1 ❄️ Snowflake</p>
-      <div class="combo"><span id="comboText">Keep clicking!</span></div>
-      <p class="winter-tip" id="winterTip">❄️ Lucky Snowflake appears every ~25s. Click it for bonus money and snowflakes.</p>
+    <section class="stats">
+      <div class="stat"><span>💰 Money</span><strong id="money">$0</strong></div>
+      <div class="stat"><span>🍔 Foods Unlocked</span><strong id="foodCount">0</strong></div>
+      <div class="stat"><span>📦 Boxes Opened</span><strong id="boxCount">0</strong></div>
+      <div class="stat event-stat"><span>❄️ Snowflakes</span><strong id="snowflakes">0</strong></div>
+      <div class="stat christmas-stat"><span>🍬 Candy Canes</span><strong id="candyCanes">0</strong></div>
     </section>
 
-    <section>
-      <div class="section-head">
-        <h2>📦 Food Boxes</h2>
-        <p>The more expensive, the more luck.</p>
-      </div>
-      <div class="boxes">
-        <article class="box-card snack">
-          <div class="box-emoji">📦</div>
-          <span class="box-tag">STARTER</span>
-          <h3>Snack Box</h3>
-          <p class="box-desc">Cheap and cheerful. Great to start.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>70% Common</span>
-            <span><i class="dot rare"></i>22% Rare</span>
-            <span><i class="dot epic"></i>7% Epic</span>
-            <span><i class="dot legendary"></i>1% Legendary</span>
-          </div>
-          <button class="buy-btn" data-box="snack">Open for $25</button>
-        </article>
-        <article class="box-card feast">
-          <div class="box-emoji">🎁</div>
-          <span class="box-tag">POPULAR</span>
-          <h3>Feast Box</h3>
-          <p class="box-desc">Better luck inside. Real chance at Legendary.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>45% Common</span>
-            <span><i class="dot rare"></i>32% Rare</span>
-            <span><i class="dot epic"></i>16% Epic</span>
-            <span><i class="dot legendary"></i>6% Legendary</span>
-            <span><i class="dot mythic"></i>1% Mythic</span>
-          </div>
-          <button class="buy-btn" data-box="feast">Open for $100</button>
-        </article>
-        <article class="box-card royal">
-          <div class="box-emoji">👑</div>
-          <span class="box-tag">BEST LUCK 👑</span>
-          <h3>Royal Box</h3>
-          <p class="box-desc">The most expensive, the most luck.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>15% Common</span>
-            <span><i class="dot rare"></i>30% Rare</span>
-            <span><i class="dot epic"></i>30% Epic</span>
-            <span><i class="dot legendary"></i>18% Legendary</span>
-            <span><i class="dot mythic"></i>7% Mythic</span>
-          </div>
-          <button class="buy-btn gold" data-box="royal">Open for $300</button>
-        </article>
-      </div>
+    <section class="clicker">
+      <h2>Earn Money</h2>
+      <p>Click the coin to earn money!</p>
+      <button id="coinButton" class="coin" aria-label="Earn money">🪙</button>
+      <h3>+$<span id="clickValue">1</span> per click</h3>
+      <p class="small-note">Every 10 clicks earns 1 Snowflake during Winter. Every 8 clicks earns 1 Candy Cane during Christmas.</p>
     </section>
 
-    <section>
-      <div class="section-head">
-        <div>
-          <h2>❄️ Event Boxes</h2>
-          <p>Limited time. Winter ends 2 Jan 2027, 12:00 PM EST.</p>
+    <section class="shop">
+      <h2>📦 Food Boxes Shop</h2>
+      <p>More expensive boxes have better luck!</p>
+      <div class="box-container">
+        <div class="box-card basic">
+          <div class="box-icon">📦</div><h3>Basic Box</h3><p class="price">$25</p>
+          <p>Luck: Normal</p><p>Good for beginners!</p>
+          <button onclick="openBox('basic')">Open Box</button>
         </div>
-        <span class="event-pill" id="eventStatusPill">Checking event...</span>
-      </div>
-      <div class="boxes event-boxes">
-        <article class="box-card winter-box" id="winterBoxCard">
-          <div class="box-emoji">❄️🎁</div>
-          <span class="box-tag winter-tag">WINTER EVENT</span>
-          <h3>Winter Box</h3>
-          <p class="box-desc">High winter food chance. Gives +1 ❄️ per open.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>25% Common</span>
-            <span><i class="dot rare"></i>35% Rare</span>
-            <span><i class="dot epic"></i>25% Epic</span>
-            <span><i class="dot legendary"></i>12% Legendary</span>
-            <span><i class="dot mythic"></i>3% Mythic</span>
-          </div>
-          <button class="buy-btn winter-btn" data-box="winter" id="winterBuyBtn">Open for $150</button>
-          <p class="lock-note" id="winterLockNote"></p>
-        </article>
-        <article class="box-card christmas-box" id="christmasBoxCard">
-          <div class="box-emoji">🎄🎁</div>
-          <span class="box-tag christmas-tag">PART 2 - 26 DEC</span>
-          <h3>Christmas Box</h3>
-          <p class="box-desc">Part 2 box. Best event luck. Gives +2 ❄️ per open.</p>
-          <div class="odds">
-            <span><i class="dot common"></i>10% Common</span>
-            <span><i class="dot rare"></i>25% Rare</span>
-            <span><i class="dot epic"></i>35% Epic</span>
-            <span><i class="dot legendary"></i>22% Legendary</span>
-            <span><i class="dot mythic"></i>8% Mythic</span>
-          </div>
-          <button class="buy-btn christmas-btn" data-box="christmas" id="christmasBuyBtn">Open for $250</button>
-          <p class="lock-note" id="christmasLockNote">Unlocks 26 Dec 2026, 12:00 PM EST</p>
-        </article>
-        <article class="box-card info-box">
-          <div class="box-emoji">🧣</div>
-          <span class="box-tag">HOW IT WORKS</span>
-          <h3>Event Bonuses</h3>
-          <p class="box-desc" style="min-height:auto">Winter LIVE: Coin +$1 bonus, Snowflake +$50.<br><br>Christmas Part 2 LIVE: Extra +$1 per click, Golden Snowflake can appear for +$150.</p>
-          <div class="odds"><span>❄️ Earn snowflakes from clicks, snowflake bonus, and event boxes.</span></div>
-          <button class="buy-btn" id="howBtn">Got it</button>
-        </article>
-      </div>
-      <p id="shopMessage" class="shop-message"></p>
-    </section>
-
-    <section class="upgrades-section">
-      <div class="section-head">
-        <h2>⬆️ Upgrades</h2>
-        <p>Spend money and snowflakes to get stronger.</p>
-      </div>
-      <div class="upgrades-grid">
-        <div class="upgrade-panel">
-          <h3>💰 Money Upgrades</h3>
-          <div class="upgrade-row">
-            <div><b>👆 Stronger Finger</b><span id="fingerInfo">Level 0 - +$1 per click</span></div>
-            <button class="upgrade-btn" id="fingerBtn">Buy $100</button>
-          </div>
-          <div class="upgrade-row">
-            <div><b>🤖 Auto Clicker</b><span id="autoInfo">Level 0 - +$1/sec</span></div>
-            <button class="upgrade-btn" id="autoBtn">Buy $200</button>
-          </div>
+        <div class="box-card premium">
+          <div class="box-icon">🎁</div><h3>Premium Box</h3><p class="price">$100</p>
+          <p>Luck: x1.7</p><p>Better rare food chances!</p>
+          <button onclick="openBox('premium')">Open Box</button>
         </div>
-        <div class="upgrade-panel winter-panel">
-          <h3>❄️ Winter Shop <span class="snow-count" id="snowShopCount">0 ❄️</span></h3>
-          <div class="upgrade-row">
-            <div><b>🧤 Cozy Gloves</b><span id="glovesInfo">Level 0 - +$1 per click</span></div>
-            <button class="upgrade-btn winter-up" id="glovesBtn">Buy 5 ❄️</button>
-          </div>
-          <div class="upgrade-row">
-            <div><b>☕ Hot Cocoa</b><span id="cocoaInfo">Level 0 - +$3/sec</span></div>
-            <button class="upgrade-btn winter-up" id="cocoaBtn">Buy 8 ❄️</button>
-          </div>
-          <div class="upgrade-row">
-            <div><b>🧣 Lucky Scarf</b><span id="scarfInfo">Level 0/3 - Better luck</span></div>
-            <button class="upgrade-btn winter-up" id="scarfBtn">Buy 12 ❄️</button>
-          </div>
+        <div class="box-card legendary">
+          <div class="box-icon">💎</div><h3>Legendary Box</h3><p class="price">$300</p>
+          <p>Luck: x2.6</p><p>Best chances for rare foods!</p>
+          <button onclick="openBox('legendary')">Open Box</button>
         </div>
       </div>
     </section>
 
-    <section class="collection-section">
-      <div class="section-head">
-        <div>
-          <h2>🍽️ Your Collection</h2>
-          <p id="collectionCount">0 / 32 foods unlocked</p>
+    <section class="winter-content" id="winterContent">
+      <div class="section-heading">
+        <div><h2>❄️ Winter Event Zone</h2><p>Limited-time content available during the Winter Event.</p></div>
+        <span class="event-pill" id="winterAvailability">COMING SOON</span>
+      </div>
+      <div class="event-grid">
+        <div class="event-panel">
+          <h3>🎁 Winter Box</h3>
+          <p>Open a special box for exclusive Winter Foods.</p>
+          <div class="winter-box-icon">🎁</div>
+          <p class="price snow-price">75 ❄️</p>
+          <button id="winterBoxButton" onclick="openWinterBox()">Open Winter Box</button>
+          <p class="small-note">Earn Snowflakes by opening regular boxes and completing quests.</p>
         </div>
-        <div class="filters">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="Common">Common</button>
-          <button class="filter-btn" data-filter="Rare">Rare</button>
-          <button class="filter-btn" data-filter="Epic">Epic</button>
-          <button class="filter-btn" data-filter="Legendary">Legendary</button>
-          <button class="filter-btn" data-filter="Mythic">Mythic</button>
-          <button class="filter-btn winter-filter" data-filter="Winter">❄️ Winter</button>
-          <button class="filter-btn christmas-filter" data-filter="Christmas">🎄 Christmas</button>
+        <div class="event-panel">
+          <h3>🛒 Winter Shop</h3>
+          <p>Exchange Snowflakes for useful upgrades.</p>
+          <div class="shop-item">
+            <div><strong>❄️ Click Power Upgrade</strong><span>Permanent +1 money per click</span></div>
+            <button id="upgradeButton" onclick="buyWinterUpgrade()">100 ❄️</button>
+          </div>
+          <p id="upgradeStatus" class="small-note">Upgrade owned: 0</p>
         </div>
       </div>
-      <div class="progress"><div id="progressBar" class="progress-fill"></div></div>
-      <div id="collectionGrid" class="collection-grid"></div>
+    </section>
+
+    <section class="christmas-content" id="christmasContent">
+      <div class="section-heading">
+        <div><h2>🎄 Christmas Event Zone</h2><p>Limited-time Christmas gameplay, available December 26 through January 2.</p></div>
+        <span class="event-pill" id="christmasAvailability">COMING SOON</span>
+      </div>
+      <div class="event-grid christmas-grid">
+        <div class="event-panel christmas-panel">
+          <h3>🎁 Christmas Box</h3>
+          <p>Find exclusive festive foods and rare seasonal surprises.</p>
+          <div class="winter-box-icon">🎄🎁</div>
+          <p class="price candy-price">60 🍬</p>
+          <button id="christmasBoxButton" onclick="openChristmasBox()">Open Christmas Box</button>
+          <p class="small-note">Earn Candy Canes from clicking and opening regular boxes.</p>
+        </div>
+        <div class="event-panel christmas-panel">
+          <h3>🛍️ Christmas Shop</h3>
+          <p>Spend Candy Canes on limited event upgrades.</p>
+          <div class="shop-item christmas-shop-item">
+            <div><strong>✨ Festive Click Upgrade</strong><span>Permanent +$2 per click</span></div>
+            <button id="christmasClickUpgradeButton" onclick="buyChristmasClickUpgrade()">120 🍬</button>
+          </div>
+          <p id="christmasClickUpgradeStatus" class="small-note">Purchased: 0</p>
+          <div class="shop-item christmas-shop-item">
+            <div><strong>🍀 Holiday Luck</strong><span>Improves Christmas Box rarity chances (max level 5)</span></div>
+            <button id="christmasLuckButton" onclick="buyChristmasLuckUpgrade()">90 🍬</button>
+          </div>
+          <p id="christmasLuckStatus" class="small-note">Luck level: 0 / 5</p>
+        </div>
+        <div class="event-panel christmas-panel daily-reward-panel">
+          <h3>🎅 Daily Christmas Gift</h3>
+          <p>Come back each day during the event to claim a gift.</p>
+          <div class="winter-box-icon">🎁</div>
+          <p class="price candy-price">+25 🍬</p>
+          <button id="christmasDailyRewardButton" onclick="claimChristmasDailyReward()">Claim Daily Gift</button>
+          <p id="christmasDailyRewardStatus" class="small-note">One gift per day.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="quests-section christmas-quests" id="christmasQuestsSection">
+      <h2>🎯 Daily Christmas Quests</h2>
+      <p class="muted">Complete these challenges for extra Candy Canes. Quests refresh daily.</p>
+      <div class="quest-list">
+        <div class="quest-card christmas-quest-card">
+          <div><h3>🎁 Festive Shopper</h3><p>Open 2 regular food boxes.</p><strong id="christmasQuestBoxesProgress">0 / 2</strong></div>
+          <button id="christmasQuestBoxesClaim" onclick="claimChristmasQuest('boxes')">Claim 30 🍬</button>
+        </div>
+        <div class="quest-card christmas-quest-card">
+          <div><h3>🪙 Holiday Hustle</h3><p>Earn $150 by clicking the coin.</p><strong id="christmasQuestClicksProgress">0 / 150</strong></div>
+          <button id="christmasQuestClicksClaim" onclick="claimChristmasQuest('clicks')">Claim 20 🍬</button>
+        </div>
+      </div>
+      <p class="small-note">Christmas quests are available only while the Christmas Event is active.</p>
+    </section>
+
+    <section class="quests-section" id="questsSection">
+      <h2>🎯 Daily Winter Quests</h2>
+      <p class="muted">Complete these tasks to earn extra Snowflakes. Quests refresh each day.</p>
+      <div class="quest-list">
+        <div class="quest-card">
+          <div><h3>📦 Box Opener</h3><p>Open 3 regular food boxes.</p><strong id="questBoxesProgress">0 / 3</strong></div>
+          <button id="questBoxesClaim" onclick="claimQuest('boxes')">Claim 40 ❄️</button>
+        </div>
+        <div class="quest-card">
+          <div><h3>🪙 Coin Collector</h3><p>Earn $100 from clicking.</p><strong id="questClicksProgress">0 / 100</strong></div>
+          <button id="questClicksClaim" onclick="claimQuest('clicks')">Claim 25 ❄️</button>
+        </div>
+      </div>
+      <p id="questResetNote" class="small-note">Quests are available during the Winter Event.</p>
+    </section>
+
+    <section class="result-section">
+      <h2>🎉 Box Opening Result</h2>
+      <div id="result" class="result"><p>Open a box to discover a food!</p></div>
+    </section>
+
+    <section class="collection">
+      <h2>📚 Your Food Collection</h2>
+      <p>Collect every food and discover all rarities!</p>
+      <div id="foodCollection" class="food-grid"></div>
+    </section>
+
+    <section class="collection winter-collection">
+      <h2>❄️ Winter Food Collection</h2>
+      <p>Discover all 10 limited Winter Foods before the event ends!</p>
+      <div id="winterCollection" class="food-grid"></div>
+    </section>
+
+    <section class="collection christmas-collection">
+      <h2>🎄 Christmas Food Collection</h2>
+      <p>Discover all 10 exclusive Christmas Foods!</p>
+      <div id="christmasCollection" class="food-grid"></div>
     </section>
 
     <section class="patch-notes">
-      <h3>📝 v0.0.2 Update Log <span class="patch-tag small">WINTER EVENT</span></h3>
-      <ul>
-        <li><b>WINTER EVENT:</b> Starts 19 Dec 2026, 12:00 PM EST and ends 2 Jan 2027, 12:00 PM EST. Countdown at the top now shows time left until it ends when live.</li>
-        <li><b>CHRISTMAS EVENT PART 2:</b> Starts 26 Dec 2026, 12:00 PM EST. Second countdown added. Unlocks Christmas Box and extra click bonus.</li>
-        <li><b>NEW:</b> Winter Box ($150) and Christmas Box ($250) with better luck and event food chance.</li>
-        <li><b>NEW:</b> 6 new foods. Total is now 32 foods. Candy Cane, Gingerbread Man, Snow Cake, Golden Snowflake, Christmas Cupcake, Christmas Tree Cake.</li>
-        <li><b>NEW:</b> Snowflake currency. Earn from Lucky Snowflake, every 50 clicks, and event boxes. Spend in Winter Shop.</li>
-        <li><b>NEW:</b> Upgrades. Stronger Finger, Auto Clicker, Cozy Gloves, Hot Cocoa, Lucky Scarf for better luck.</li>
-        <li><b>NEW:</b> Golden Snowflake during Christmas Part 2 for +$150 and +5 snowflakes.</li>
-        <li><b>IMPROVED:</b> Event status pill, lock notes on event boxes, auto income display, preview buttons below for testing event phases.</li>
-      </ul>
-      <p class="disclaimer-inline">Disclaimer: This event is for new features and gameplay content only, not for celebrating.</p>
-      <div class="preview-row">
-        <span>Preview event phase for testing:</span>
-        <button class="preview-btn active" data-preview="real">Real Time</button>
-        <button class="preview-btn" data-preview="before">Before Winter</button>
-        <button class="preview-btn" data-preview="winter">Winter Live</button>
-        <button class="preview-btn" data-preview="christmas">Christmas Part 2</button>
-        <button class="preview-btn" data-preview="ended">Event Ended</button>
+      <h2>📋 Update Log</h2>
+      <div class="patch-card christmas-patch">
+        <h3>🎄 Version 0.0.3 — The Christmas Event Update</h3>
+        <p>• Added a limited Christmas Event from December 26, 2026 to January 2, 2027.</p>
+        <p>• Added Candy Canes, the Christmas event currency.</p>
+        <p>• Added the Christmas Box with 10 exclusive foods and a new collection.</p>
+        <p>• Added the Christmas Shop with click-power and Holiday Luck upgrades.</p>
+        <p>• Added daily Christmas gifts and daily quests.</p>
+        <p>• Added Christmas event countdown status and availability controls.</p>
+        <p>• Kept the Winter Event, Winter Shop, Winter foods, and existing progress.</p>
+      </div>
+      <div class="patch-card">
+        <h3>❄️ Version 0.0.2 — The Winter Event</h3>
+        <p>• Added a limited Winter Event running for exactly two weeks.</p>
+        <p>• Added Snowflakes, a special event currency.</p>
+        <p>• Added the Winter Box with 10 exclusive foods.</p>
+        <p>• Added the Winter Shop and a permanent click-power upgrade.</p>
+        <p>• Added daily quests and a Winter Food Collection.</p>
+        <p>• Added a separate Christmas Feature Update countdown for December 26.</p>
+        <p>• Added an event disclaimer explaining the purpose of the updates.</p>
+      </div>
+      <div class="patch-card old">
+        <h3>⏳ Version 0.0.1 — Winter Countdown Update</h3>
+        <p>• Added Winter Event countdown.</p><p>• Added winter-themed interface.</p><p>• Added event starting notification.</p>
+      </div>
+      <div class="patch-card old">
+        <h3>🍔 Version 0.0.0 — Initial Release</h3>
+        <p>• Added coin clicker, 3 food boxes, 30 collectible foods, 6 rarities, and automatic saving.</p>
       </div>
     </section>
 
     <footer>
-      <p>Coin Clicker - Food Boxes • Update <b>v0.0.2</b> • Winter: 19 Dec 2026 to 2 Jan 2027, 12PM EST • Christmas Part 2: 26 Dec 2026, 12PM EST</p>
-      <p class="footer-disclaimer">Disclaimer: This event is for new features and gameplay content only, not for celebrating.</p>
+      <button id="resetButton" class="reset">Reset Game</button>
+      <p>Food Box Simulator © 2026</p>
+      <p>Version 0.0.3</p>
     </footer>
   </main>
-
-  <div id="modal" class="modal hidden">
-    <div class="modal-backdrop" id="modalBackdrop"></div>
-    <div class="modal-card" id="modalCard">
-      <button id="closeModal" class="close-btn">✕</button>
-      <p class="modal-label" id="modalBoxName">You opened a Snack Box!</p>
-      <div id="revealEmoji" class="reveal-emoji">🍎</div>
-      <span id="revealRarity" class="rarity-badge common">COMMON</span>
-      <span id="revealWinter" class="winter-pill hidden">❄️ WINTER</span>
-      <span id="revealChristmas" class="christmas-pill hidden">🎄 CHRISTMAS</span>
-      <h3 id="revealName">Apple</h3>
-      <p id="revealFlavor" class="flavor">Crunchy and fresh.</p>
-      <p id="revealBonus" class="bonus hidden"></p>
-      <div id="confetti" class="confetti hidden">✨ 🎉 ✨ 🎉 ✨</div>
-      <div class="modal-actions">
-        <button id="openAnotherBtn" class="primary-btn">Open Another</button>
-        <button id="keepBtn" class="secondary-btn">Keep and Close</button>
-      </div>
-      <p class="modal-hint">Tip: Duplicates give you a cash bonus.</p>
-    </div>
-  </div>
-
   <script src="script.js"></script>
 </body>
 </html>
