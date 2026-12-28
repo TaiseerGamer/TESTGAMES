@@ -1,766 +1,401 @@
-// =====================================
-// FOOD BOX SIMULATOR v0.0.3 — CHRISTMAS EVENT
-// THE WINTER EVENT - BUG FIX
-// =====================================
-
+// FOOD BOX SIMULATOR v0.1.0 — THE WORLD EXPANSION
 "use strict";
 
-const WINTER_START = new Date("2026-12-19T12:00:00-05:00");
-const WINTER_END = new Date("2027-01-02T12:00:00-05:00");
-const CHRISTMAS_UPDATE_START = new Date("2026-12-26T12:00:00-05:00");
 const SAVE_KEY = "foodBoxSimulatorSave";
-const CHRISTMAS_END = WINTER_END;
+const RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
+const RARITY_WEIGHTS = [55, 25, 12, 5, 2.5, 0.5];
 
-let money = 0;
-let boxesOpened = 0;
-let inventory = {};
-let clickValue = 1;
-let snowflakes = 0;
-let winterInventory = {};
-let winterUpgradeCount = 0;
-let candyCanes = 0;
-let christmasInventory = {};
-let clicksSinceCandyCane = 0;
-let christmasClickUpgradeCount = 0;
-let christmasLuckLevel = 0;
-let christmasDailyRewardDate = "";
-let christmasQuestData = { date: "", boxes: 0, clicks: 0, claimedBoxes: false, claimedClicks: false };
-let clicksSinceSnowflake = 0;
-let dailyQuestData = { date: "", boxes: 0, clicks: 0, claimedBoxes: false, claimedClicks: false };
+const starterFoods = [
+  ["Apple","🍎","Common"],["Banana","🍌","Common"],["Bread","🍞","Common"],["Cookie","🍪","Common"],
+  ["Carrot","🥕","Common"],["Potato","🥔","Common"],["Egg","🥚","Common"],["Donut","🍩","Common"],
+  ["Burger","🍔","Uncommon"],["Pizza","🍕","Uncommon"],["Sandwich","🥪","Uncommon"],["Taco","🌮","Uncommon"],
+  ["Popcorn","🍿","Uncommon"],["Pancakes","🥞","Uncommon"],["Sushi","🍣","Rare"],["Ramen","🍜","Rare"],
+  ["Steak","🥩","Rare"],["Shrimp","🍤","Rare"],["Ice Cream","🍨","Rare"],["Lobster","🦞","Epic"],
+  ["Birthday Cake","🎂","Epic"],["Chocolate Cake","🍰","Epic"],["Golden Apple","🍏","Epic"],
+  ["Golden Burger","🍔✨","Legendary"],["Golden Pizza","🍕✨","Legendary"],["Royal Cake","🎂👑","Legendary"],
+  ["Rainbow Donut","🍩🌈","Mythic"],["Cosmic Burger","🍔🌌","Mythic"],["Galaxy Pizza","🍕🌌","Mythic"]
+].map(([name,emoji,rarity])=>({name,emoji,rarity,world:"Starter"}));
 
-const boxes = {
-  basic: { name: "Basic Box", price: 25, luck: 1, snowflakes: 3 },
-  premium: { name: "Premium Box", price: 100, luck: 1.7, snowflakes: 6 },
-  legendary: { name: "Legendary Box", price: 300, luck: 2.6, snowflakes: 10 }
-};
-
-const foods = [
-  { name: "Apple", emoji: "🍎", rarity: "Common" },
-  { name: "Banana", emoji: "🍌", rarity: "Common" },
-  { name: "Bread", emoji: "🍞", rarity: "Common" },
-  { name: "Cookie", emoji: "🍪", rarity: "Common" },
-  { name: "Carrot", emoji: "🥕", rarity: "Common" },
-  { name: "Potato", emoji: "🥔", rarity: "Common" },
-  { name: "Egg", emoji: "🥚", rarity: "Common" },
-  { name: "Donut", emoji: "🍩", rarity: "Common" },
-  { name: "Burger", emoji: "🍔", rarity: "Uncommon" },
-  { name: "Pizza", emoji: "🍕", rarity: "Uncommon" },
-  { name: "Sandwich", emoji: "🥪", rarity: "Uncommon" },
-  { name: "Taco", emoji: "🌮", rarity: "Uncommon" },
-  { name: "Popcorn", emoji: "🍿", rarity: "Uncommon" },
-  { name: "Pancakes", emoji: "🥞", rarity: "Uncommon" },
-  { name: "Sushi", emoji: "🍣", rarity: "Rare" },
-  { name: "Ramen", emoji: "🍜", rarity: "Rare" },
-  { name: "Steak", emoji: "🥩", rarity: "Rare" },
-  { name: "Shrimp", emoji: "🍤", rarity: "Rare" },
-  { name: "Ice Cream", emoji: "🍨", rarity: "Rare" },
-  { name: "Lobster", emoji: "🦞", rarity: "Epic" },
-  { name: "Birthday Cake", emoji: "🎂", rarity: "Epic" },
-  { name: "Chocolate Cake", emoji: "🍰", rarity: "Epic" },
-  { name: "Golden Apple", emoji: "🍏", rarity: "Epic" },
-  { name: "Golden Burger", emoji: "🍔✨", rarity: "Legendary" },
-  { name: "Golden Pizza", emoji: "🍕✨", rarity: "Legendary" },
-  { name: "Royal Cake", emoji: "🎂👑", rarity: "Legendary" },
-  { name: "Rainbow Donut", emoji: "🍩🌈", rarity: "Mythic" },
-  { name: "Cosmic Burger", emoji: "🍔🌌", rarity: "Mythic" },
-  { name: "Galaxy Pizza", emoji: "🍕🌌", rarity: "Mythic" }
+const worldDefinitions = [
+  {id:"Starter",name:"Starter World",emoji:"🌱",cost:0,description:"Your first stop. The original food collection.",foods:starterFoods},
+  {id:"Candy",name:"Candy World",emoji:"🍬",cost:25000,description:"A colorful world full of sweet discoveries.",foods:[
+    ["Gummy Bear","🐻","Common"],["Lollipop","🍭","Common"],["Jelly Beans","🫘","Common"],["Marshmallow","☁️","Common"],["Chocolate Bar","🍫","Common"],
+    ["Cupcake","🧁","Uncommon"],["Cotton Candy","🍬","Uncommon"],["Waffle","🧇","Uncommon"],["Brownie","🍫","Uncommon"],
+    ["Caramel Apple","🍎","Rare"],["Candy Apple","🍏","Rare"],["Macarons","🍬","Rare"],
+    ["Chocolate Fountain","🍫","Epic"],["Sugar Castle Cake","🏰","Legendary"],["Prism Candy","💎","Mythic"]
+  ]},
+  {id:"Sushi",name:"Sushi World",emoji:"🍣",cost:150000,description:"Explore a world inspired by Japanese cuisine.",foods:[
+    ["Miso Soup","🥣","Common"],["Edamame","🫛","Common"],["Rice Ball","🍙","Common"],["Seaweed Salad","🥗","Common"],
+    ["Tempura","🍤","Uncommon"],["Udon","🍜","Uncommon"],["Onigiri Deluxe","🍙","Uncommon"],
+    ["Dumplings","🥟","Rare"],["Sashimi Platter","🍣","Rare"],["Tuna Roll","🍣","Rare"],
+    ["Dragon Roll","🐉","Epic"],["Wagyu Bowl","🍲","Epic"],["Sushi Boat","⛵","Epic"],
+    ["Golden Omakase","✨","Legendary"],["Ocean Crown Sushi","👑","Mythic"]
+  ]},
+  {id:"Tropical",name:"Tropical World",emoji:"🌴",cost:1000000,description:"Discover island treats and exotic meals.",foods:[
+    ["Coconut","🥥","Common"],["Mango","🥭","Common"],["Pineapple","🍍","Common"],["Watermelon","🍉","Common"],
+    ["Papaya","🧡","Uncommon"],["Kiwi","🥝","Uncommon"],["Passion Fruit","🟣","Uncommon"],
+    ["Burrito","🌯","Rare"],["Nachos","🧀","Rare"],["French Fries","🍟","Rare"],
+    ["Seafood Platter","🦐","Epic"],["Tropical Smoothie","🥤","Epic"],
+    ["Island Feast","🍱","Legendary"],["Sunset Fruit Bowl","🌅","Legendary"],["Paradise Pizza","🌺","Mythic"]
+  ]},
+  {id:"Cosmic",name:"Cosmic Food World",emoji:"🌌",cost:10000000,description:"The rarest foods are waiting among the stars.",foods:[
+    ["Star Cookie","⭐","Common"],["Moon Mochi","🌙","Common"],["Comet Popcorn","☄️","Common"],
+    ["Nebula Noodles","🍜","Uncommon"],["Meteor Meatball","☄️","Uncommon"],["Stardust Shake","🥤","Uncommon"],
+    ["Galaxy Donut","🍩🌌","Rare"],["Planet Pancake","🥞🪐","Rare"],
+    ["Dragon Burger","🐉🍔","Epic"],["Celestial Ramen","🍜✨","Epic"],
+    ["Black Hole Brownie","🕳️","Legendary"],["Supernova Sushi","💥","Legendary"],["Astral Lobster","🦞✨","Legendary"],
+    ["Eternal Cosmic Feast","🌌🍱","Mythic"],["Universe Cake","🎂🌠","Mythic"]
+  ]}
 ];
 
-const winterFoods = [
-  { name: "Frost Cookie", emoji: "🍪❄️", rarity: "Common", weight: 30 },
-  { name: "Snowflake Candy", emoji: "🍬", rarity: "Common", weight: 25 },
-  { name: "Hot Cocoa", emoji: "☕", rarity: "Uncommon", weight: 18 },
-  { name: "Gingerbread", emoji: "🍪", rarity: "Uncommon", weight: 12 },
-  { name: "Snowman Cupcake", emoji: "🧁", rarity: "Rare", weight: 7 },
-  { name: "Frozen Donut", emoji: "🍩🧊", rarity: "Rare", weight: 4 },
-  { name: "Crystal Ice Cream", emoji: "🍨💎", rarity: "Epic", weight: 2 },
-  { name: "Frostbite Cake", emoji: "🎂❄️", rarity: "Epic", weight: 1.2 },
-  { name: "Aurora Dessert", emoji: "🍧🌌", rarity: "Legendary", weight: 0.65 },
-  { name: "Glacier Golden Feast", emoji: "🍱💠", rarity: "Mythic", weight: 0.15 }
+const foods = worldDefinitions.flatMap(w=>w.foods.map(f=>({...f,world:w.id})));
+const legacyWinter = [
+  ["Frost Cookie","🍪❄️","Common"],["Snowflake Candy","🍬","Common"],["Hot Cocoa","☕","Uncommon"],["Gingerbread","🍪","Uncommon"],
+  ["Snowman Cupcake","🧁","Rare"],["Frozen Donut","🍩🧊","Rare"],["Crystal Ice Cream","🍨💎","Epic"],["Frostbite Cake","🎂❄️","Epic"],
+  ["Aurora Dessert","🍧🌌","Legendary"],["Glacier Golden Feast","🍱💠","Mythic"]
+].map(([name,emoji,rarity])=>({name,emoji,rarity}));
+const legacyChristmas = [
+  ["Candy Cane Cookie","🍪🍬","Common"],["Mint Chocolate","🍫","Common"],["Christmas Pudding","🍮","Uncommon"],["Peppermint Cocoa","☕🍬","Uncommon"],
+  ["Reindeer Cupcake","🧁🦌","Rare"],["Snow Globe Donut","🍩❄️","Rare"],["Holiday Macaron","🍬🎄","Epic"],["Golden Gingerbread","🍪✨","Epic"],
+  ["Santa's Feast","🍱🎅","Legendary"],["Star of Christmas","🌟🎄","Mythic"]
+].map(([name,emoji,rarity])=>({name,emoji,rarity}));
+
+const boxes = [
+  {id:"basic",name:"Basic Box",emoji:"📦",price:25,luck:1,description:"A simple box for new collectors."},
+  {id:"premium",name:"Premium Box",emoji:"🎁",price:100,luck:1.25,description:"A better chance at uncommon discoveries."},
+  {id:"legendary",name:"Legendary Box",emoji:"💎",price:300,luck:1.55,description:"A stronger chance at rare foods."},
+  {id:"deluxe",name:"Deluxe Box",emoji:"🧰",price:1000,luck:1.9,description:"A premium box with improved odds."},
+  {id:"royal",name:"Royal Box",emoji:"👑",price:5000,luck:2.3,description:"For collectors chasing high rarities."},
+  {id:"cosmic",name:"Cosmic Box",emoji:"🌌",price:25000,luck:2.8,description:"A powerful box for serious collectors."},
+  {id:"divine",name:"Divine Box",emoji:"✨",price:100000,luck:3.4,description:"Excellent odds for legendary foods."},
+  {id:"mystery",name:"Mystery Box",emoji:"❔",price:500000,luck:4.2,description:"The most powerful standard box."}
 ];
 
-const christmasFoods = [
-  { name: "Candy Cane Cookie", emoji: "🍪🍬", rarity: "Common", weight: 30 },
-  { name: "Mint Chocolate", emoji: "🍫", rarity: "Common", weight: 25 },
-  { name: "Christmas Pudding", emoji: "🍮", rarity: "Uncommon", weight: 18 },
-  { name: "Peppermint Cocoa", emoji: "☕🍬", rarity: "Uncommon", weight: 12 },
-  { name: "Reindeer Cupcake", emoji: "🧁🦌", rarity: "Rare", weight: 7 },
-  { name: "Snow Globe Donut", emoji: "🍩❄️", rarity: "Rare", weight: 4 },
-  { name: "Holiday Macaron", emoji: "🍬🎄", rarity: "Epic", weight: 2 },
-  { name: "Golden Gingerbread", emoji: "🍪✨", rarity: "Epic", weight: 1.2 },
-  { name: "Santa's Feast", emoji: "🍱🎅", rarity: "Legendary", weight: 0.65 },
-  { name: "Star of Christmas", emoji: "🌟🎄", rarity: "Mythic", weight: 0.15 }
+const upgradeTypes = [
+  {id:"click",name:"Click Power",emoji:"🪙",description:"+1 base money per click",base:100,step:1},
+  {id:"luck",name:"Lucky Finder",emoji:"🍀",description:"Improves the odds of higher rarities",base:250,step:0.18},
+  {id:"box",name:"Box Bonus",emoji:"📦",description:"Earn a small coin bonus when opening boxes",base:500,step:0.05}
 ];
 
-const raritySettings = [
-  { name: "Common", weight: 55 },
-  { name: "Uncommon", weight: 25 },
-  { name: "Rare", weight: 12 },
-  { name: "Epic", weight: 5 },
-  { name: "Legendary", weight: 2.5 },
-  { name: "Mythic", weight: 0.5 }
+const achievementDefinitions = [
+  ["First Click","Earn money for the first time.",s=>s.totalClicks>=1,100],
+  ["Getting Started","Earn $1,000 total.",s=>s.totalEarned>=1000,250],
+  ["Pocket Full","Hold $5,000 at once.",s=>s.money>=5000,500],
+  ["Big Saver","Hold $50,000 at once.",s=>s.money>=50000,2500],
+  ["First Box","Open your first box.",s=>s.boxesOpened>=1,150],
+  ["Box Fan","Open 25 boxes.",s=>s.boxesOpened>=25,1000],
+  ["Box Expert","Open 100 boxes.",s=>s.boxesOpened>=100,5000],
+  ["Box Legend","Open 500 boxes.",s=>s.boxesOpened>=500,20000],
+  ["Food Finder","Discover 10 foods.",s=>Object.keys(s.inventory).filter(k=>s.inventory[k]>0).length>=10,1000],
+  ["Collector","Discover 25 foods.",s=>Object.keys(s.inventory).filter(k=>s.inventory[k]>0).length>=25,2500],
+  ["Food Master","Discover 50 foods.",s=>Object.keys(s.inventory).filter(k=>s.inventory[k]>0).length>=50,7500],
+  ["Full Index","Discover all 89 foods.",s=>foods.every(f=>(s.inventory[f.name]||0)>0),50000],
+  ["Rare Find","Discover a Rare food.",s=>hasRarity("Rare"),500],
+  ["Epic Find","Discover an Epic food.",s=>hasRarity("Epic"),1000],
+  ["Legendary Find","Discover a Legendary food.",s=>hasRarity("Legendary"),3000],
+  ["Mythic Find","Discover a Mythic food.",s=>hasRarity("Mythic"),10000],
+  ["World Traveler","Unlock Candy World.",s=>s.unlockedWorlds.includes("Candy"),1000],
+  ["Sushi Explorer","Unlock Sushi World.",s=>s.unlockedWorlds.includes("Sushi"),5000],
+  ["Island Explorer","Unlock Tropical World.",s=>s.unlockedWorlds.includes("Tropical"),15000],
+  ["Beyond the Stars","Unlock Cosmic Food World.",s=>s.unlockedWorlds.includes("Cosmic"),50000],
+  ["First Rebirth","Rebirth once.",s=>s.rebirths>=1,1000],
+  ["Rebirth Veteran","Rebirth 5 times.",s=>s.rebirths>=5,10000],
+  ["Upgrade Beginner","Purchase 5 upgrades.",s=>totalUpgradeLevels()>=5,1000],
+  ["Upgrade Master","Reach 20 upgrade levels total.",s=>totalUpgradeLevels()>=20,5000],
+  ["Dedicated Player","Reach a 7-day login streak.",s=>s.loginStreak>=7,5000]
 ];
 
-function isWinterActive() {
-  const now = new Date();
-  return now >= WINTER_START && now < WINTER_END;
-}
-
-function isChristmasActive() {
-  const now = new Date();
-  return now >= CHRISTMAS_UPDATE_START && now < CHRISTMAS_END;
-}
-
-function rarityClass(rarity) {
-  return rarity === "Legendary" ? "legendary-text" : rarity.toLowerCase();
-}
-
-function rarityBorderClass(rarity) {
-  return rarity.toLowerCase() + "-border";
-}
-
-function updateOneCountdown(prefix, target, liveText, beforeText, endedAt = null) {
-  const now = new Date();
-  const status = document.getElementById(prefix + "Status");
-  const countdown = document.getElementById(prefix + "Countdown");
-  if (!status || !countdown) return;
-
-  if (endedAt && now >= endedAt) {
-    status.textContent = prefix === "christmas" ? "THE CHRISTMAS EVENT HAS ENDED" : "THE WINTER EVENT HAS ENDED";
-    status.classList.add("event-live");
-    countdown.innerHTML = '<div class="countdown-live">EVENT ENDED</div>';
-    return;
-  }
-
-  if (now >= target) {
-    status.textContent = liveText;
-    status.classList.add("event-live");
-    countdown.innerHTML = `<div class="countdown-live">${prefix === "winter" ? "❄️ EVENT LIVE ❄️" : "✨ UPDATE LIVE ✨"}</div>`;
-    return;
-  }
-
-  status.textContent = beforeText;
-  status.classList.remove("event-live");
-  const diff = target.getTime() - now.getTime();
-  const values = {
-    Days: Math.floor(diff / 86400000),
-    Hours: Math.floor((diff / 3600000) % 24),
-    Minutes: Math.floor((diff / 60000) % 60),
-    Seconds: Math.floor((diff / 1000) % 60)
+let state = createDefaultState();
+function createDefaultState(){
+  return {
+    money:0, boxesOpened:0, inventory:{}, clickLevel:0, legacyClickBonus:0, luckLevel:0, boxLevel:0,
+    unlockedWorlds:["Starter"], rebirths:0, tokens:0, totalClicks:0, totalEarned:0,
+    totalSpent:0, totalFoodsFound:0, totalUpgrades:0, dailyDate:"", dailyClicks:0,
+    dailyBoxes:0, challengeIds:[], challengeProgress:{}, claimedChallenges:[],
+    lastLoginDate:"", loginStreak:0, loginClaimDate:"", claimedAchievements:[],
+    legacyWinter:{}, legacyChristmas:{}, lastResult:null
   };
-
-  for (const [unit, value] of Object.entries(values)) {
-    const node = document.getElementById(prefix + unit);
-    if (node) node.textContent = String(value).padStart(2, "0");
-  }
 }
-
-function updateCountdowns() {
-  updateOneCountdown("winter", WINTER_START, "THE WINTER EVENT IS LIVE!", "The Winter Event starts in:", WINTER_END);
-  updateOneCountdown("christmas", CHRISTMAS_UPDATE_START, "THE CHRISTMAS EVENT IS LIVE!", "The Christmas Event starts in:", CHRISTMAS_END);
-  updateEventAvailability();
+function number(v,min=0){return Math.max(min,Number(v)||0);}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    const old=JSON.parse(raw)||{};
+    const fresh=createDefaultState();
+    // Migrate all v0.0.3 fields without resetting normal progress.
+    state={...fresh,...old};
+    state.money=number(old.money);
+    state.boxesOpened=number(old.boxesOpened);
+    state.inventory=old.inventory&&typeof old.inventory==="object"?old.inventory:{};
+    state.clickLevel=number(old.clickLevel);
+    // v0.0.3 stored click power as one combined value. Preserve that power.
+    state.legacyClickBonus=Math.max(number(old.legacyClickBonus),Math.max(0,number(old.clickValue,1)-1));
+    state.luckLevel=number(old.luckLevel);
+    state.boxLevel=number(old.boxLevel);
+    state.unlockedWorlds=Array.isArray(old.unlockedWorlds)?old.unlockedWorlds:["Starter"];
+    if(!state.unlockedWorlds.includes("Starter"))state.unlockedWorlds.unshift("Starter");
+    state.rebirths=number(old.rebirths);
+    state.tokens=number(old.tokens);
+    state.totalClicks=number(old.totalClicks);
+    state.totalEarned=number(old.totalEarned, state.money);
+    state.totalSpent=number(old.totalSpent);
+    state.totalFoodsFound=number(old.totalFoodsFound);
+    state.totalUpgrades=number(old.totalUpgrades);
+    state.claimedAchievements=Array.isArray(old.claimedAchievements)?old.claimedAchievements:[];
+    state.challengeIds=Array.isArray(old.challengeIds)?old.challengeIds:[];
+    state.challengeProgress=old.challengeProgress||{};
+    state.claimedChallenges=Array.isArray(old.claimedChallenges)?old.claimedChallenges:[];
+    state.loginStreak=number(old.loginStreak);
+    state.lastLoginDate=old.lastLoginDate||"";
+    state.loginClaimDate=old.loginClaimDate||"";
+    // Keep old event collections as permanent legacy collections.
+    state.legacyWinter={...(old.legacyWinter||{}),...(old.winterInventory||{})};
+    state.legacyChristmas={...(old.legacyChristmas||{}),...(old.christmasInventory||{})};
+    // Retire temporary event currencies and event-only upgrade/quest data after archiving foods.
+    ["winterInventory","christmasInventory","snowflakes","candyCanes","clicksSinceSnowflake",
+     "clicksSinceCandyCane","winterUpgradeCount","christmasClickUpgradeCount","christmasLuckLevel",
+     "christmasDailyRewardDate","christmasQuestData","dailyQuestData"].forEach(k=>delete state[k]);
+    state.dailyDate=old.dailyDate||"";
+    state.dailyClicks=number(old.dailyClicks);
+    state.dailyBoxes=number(old.dailyBoxes);
+    ensureChallenges();
+  }catch(e){console.warn("Save migration issue:",e);}
 }
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){console.error("Save failed:",e);}}
+function moneyText(n){return "$"+Math.floor(n).toLocaleString();}
+function ownedCount(){return foods.filter(f=>(state.inventory[f.name]||0)>0).length;}
+function totalUpgradeLevels(){return state.clickLevel+state.luckLevel+state.boxLevel;}
+function clickReward(){return Math.max(1,1+state.clickLevel+state.legacyClickBonus+state.rebirths)* (1+state.rebirths*.1);}
+function rebirthRequirement(){return 1000000*Math.pow(5,state.rebirths);}
+function rebirthBonus(){return state.rebirths*10;}
+function hasRarity(r){return foods.some(f=>f.rarity===r&&(state.inventory[f.name]||0)>0);}
+function rarityClass(r){return r.toLowerCase();}
 
-function updateEventAvailability() {
-  const active = isWinterActive();
-  const pill = document.getElementById("winterAvailability");
-  const winterBoxButton = document.getElementById("winterBoxButton");
-  const upgradeButton = document.getElementById("upgradeButton");
-  const quests = document.getElementById("questsSection");
-
-  if (pill) {
-    if (active) {
-      pill.textContent = "EVENT LIVE";
-      pill.className = "event-pill live-pill";
-    } else if (new Date() < WINTER_START) {
-      pill.textContent = "COMING SOON";
-      pill.className = "event-pill";
-    } else {
-      pill.textContent = "EVENT ENDED";
-      pill.className = "event-pill ended-pill";
-    }
-  }
-
-  if (winterBoxButton) winterBoxButton.disabled = !active || snowflakes < 75;
-  if (upgradeButton) upgradeButton.disabled = !active || snowflakes < 100;
-  if (quests) quests.classList.toggle("event-locked", !active);
-
-  const upgradeStatus = document.getElementById("upgradeStatus");
-  if (upgradeStatus) upgradeStatus.textContent = `Upgrade owned: ${winterUpgradeCount}`;
-  updateQuestUI();
-}
-
-function updateChristmasAvailability() {
-  const active = isChristmasActive();
-  const pill = document.getElementById("christmasAvailability");
-  if (pill) {
-    if (active) {
-      pill.textContent = "EVENT LIVE";
-      pill.className = "event-pill christmas-live-pill";
-    } else if (new Date() < CHRISTMAS_UPDATE_START) {
-      pill.textContent = "COMING SOON";
-      pill.className = "event-pill";
-    } else {
-      pill.textContent = "EVENT ENDED";
-      pill.className = "event-pill ended-pill";
-    }
-  }
-  const boxButton = document.getElementById("christmasBoxButton");
-  const clickButton = document.getElementById("christmasClickUpgradeButton");
-  const luckButton = document.getElementById("christmasLuckButton");
-  const dailyButton = document.getElementById("christmasDailyRewardButton");
-  const quests = document.getElementById("christmasQuestsSection");
-  if (boxButton) boxButton.disabled = !active || candyCanes < 60;
-  if (clickButton) clickButton.disabled = !active || candyCanes < 120;
-  if (luckButton) {
-    const nextLuckCost = 90 * (christmasLuckLevel + 1);
-    luckButton.textContent = christmasLuckLevel >= 5 ? "MAX LEVEL" : `${nextLuckCost} 🍬`;
-    luckButton.disabled = !active || candyCanes < nextLuckCost || christmasLuckLevel >= 5;
-  }
-  if (dailyButton) dailyButton.disabled = !active || christmasDailyRewardDate === localDateKey();
-  if (quests) quests.classList.toggle("event-locked", !active);
-  const clickStatus = document.getElementById("christmasClickUpgradeStatus");
-  const luckStatus = document.getElementById("christmasLuckStatus");
-  const dailyStatus = document.getElementById("christmasDailyRewardStatus");
-  if (clickStatus) clickStatus.textContent = `Purchased: ${christmasClickUpgradeCount}`;
-  if (luckStatus) luckStatus.textContent = `Luck level: ${christmasLuckLevel} / 5`;
-  if (dailyStatus) dailyStatus.textContent = christmasDailyRewardDate === localDateKey() ? "Today's gift claimed! Come back tomorrow." : "One gift per day.";
-  updateChristmasQuestUI();
-}
-
-function localDateKey() {
-  // Use the player's local calendar date for daily quest resets.
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-
-function refreshDailyQuests() {
-  const today = localDateKey();
-  if (!dailyQuestData || dailyQuestData.date !== today) {
-    dailyQuestData = { date: today, boxes: 0, clicks: 0, claimedBoxes: false, claimedClicks: false };
-  }
-  if (!christmasQuestData || christmasQuestData.date !== today) {
-    christmasQuestData = { date: today, boxes: 0, clicks: 0, claimedBoxes: false, claimedClicks: false };
-  }
-}
-
-function saveGame() {
-  const saveData = {
-    money, boxesOpened, inventory, clickValue, snowflakes, winterInventory,
-    winterUpgradeCount, clicksSinceSnowflake, dailyQuestData,
-    candyCanes, christmasInventory, clicksSinceCandyCane, christmasClickUpgradeCount,
-    christmasLuckLevel, christmasDailyRewardDate, christmasQuestData
-  };
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-  } catch (error) {
-    console.error("Could not save game:", error);
-  }
-}
-
-function loadGame() {
-  try {
-    const saved = localStorage.getItem(SAVE_KEY);
-    if (saved) {
-      const data = JSON.parse(saved);
-      money = Math.max(0, Number(data.money) || 0);
-      boxesOpened = Math.max(0, Number(data.boxesOpened) || 0);
-      clickValue = Math.max(1, Number(data.clickValue) || 1);
-      inventory = data.inventory && typeof data.inventory === "object" && !Array.isArray(data.inventory) ? data.inventory : {};
-      snowflakes = Math.max(0, Number(data.snowflakes) || 0);
-      winterInventory = data.winterInventory && typeof data.winterInventory === "object" && !Array.isArray(data.winterInventory) ? data.winterInventory : {};
-      winterUpgradeCount = Math.max(0, Number(data.winterUpgradeCount) || 0);
-      clicksSinceSnowflake = Math.max(0, Number(data.clicksSinceSnowflake) || 0);
-      candyCanes = Math.max(0, Number(data.candyCanes) || 0);
-      christmasInventory = data.christmasInventory && typeof data.christmasInventory === "object" && !Array.isArray(data.christmasInventory) ? data.christmasInventory : {};
-      clicksSinceCandyCane = Math.max(0, Number(data.clicksSinceCandyCane) || 0);
-      christmasClickUpgradeCount = Math.max(0, Number(data.christmasClickUpgradeCount) || 0);
-      christmasLuckLevel = Math.min(5, Math.max(0, Number(data.christmasLuckLevel) || 0));
-      christmasDailyRewardDate = String(data.christmasDailyRewardDate || "");
-      if (data.christmasQuestData && typeof data.christmasQuestData === "object") {
-        christmasQuestData = {
-          date: String(data.christmasQuestData.date || ""),
-          boxes: Math.max(0, Number(data.christmasQuestData.boxes) || 0),
-          clicks: Math.max(0, Number(data.christmasQuestData.clicks) || 0),
-          claimedBoxes: Boolean(data.christmasQuestData.claimedBoxes),
-          claimedClicks: Boolean(data.christmasQuestData.claimedClicks)
-        };
-      }
-      if (data.dailyQuestData && typeof data.dailyQuestData === "object") {
-        dailyQuestData = {
-          date: String(data.dailyQuestData.date || ""),
-          boxes: Math.max(0, Number(data.dailyQuestData.boxes) || 0),
-          clicks: Math.max(0, Number(data.dailyQuestData.clicks) || 0),
-          claimedBoxes: Boolean(data.dailyQuestData.claimedBoxes),
-          claimedClicks: Boolean(data.dailyQuestData.claimedClicks)
-        };
-      }
-    }
-  } catch (error) {
-    console.error("Save loading error:", error);
-  }
-
-  refreshDailyQuests();
-  updateUI();
-  updateCollection();
-  updateWinterCollection();
-  updateChristmasCollection();
-  updateEventAvailability();
-  updateChristmasAvailability();
-}
-
-function earnMoney() {
-  money += clickValue;
-
-  if (isWinterActive()) {
-    dailyQuestData.clicks += clickValue;
-    clicksSinceSnowflake++;
-    if (clicksSinceSnowflake >= 10) {
-      const earned = Math.floor(clicksSinceSnowflake / 10);
-      snowflakes += earned;
-      clicksSinceSnowflake %= 10;
-      showMessage("❄️ Snowflakes Earned!", `You earned ${earned} Snowflake${earned === 1 ? "" : "s"}!`);
-    }
-  }
-  if (isChristmasActive()) {
-    christmasQuestData.clicks += clickValue;
-    clicksSinceCandyCane++;
-    if (clicksSinceCandyCane >= 8) {
-      const earned = Math.floor(clicksSinceCandyCane / 8);
-      candyCanes += earned;
-      clicksSinceCandyCane %= 8;
-      showMessage("🍬 Candy Canes Earned!", `You earned ${earned} Candy Cane${earned === 1 ? "" : "s"}!`);
-    }
-  }
-
-  updateUI();
-  updateQuestUI();
-  updateChristmasAvailability();
-  saveGame();
-}
-
-function getRandomRarity(luck) {
-  const weighted = raritySettings.map((rarity, index) => ({
-    name: rarity.name,
-    weight: rarity.weight * Math.pow(luck, index * 0.85)
-  }));
-  let random = Math.random() * weighted.reduce((sum, item) => sum + item.weight, 0);
-
-  for (const item of weighted) {
-    random -= item.weight;
-    if (random <= 0) return item.name;
-  }
+function weightedRarity(luck){
+  const weights=RARITY_WEIGHTS.map((w,i)=>w*Math.pow(luck,i*.85));
+  let roll=Math.random()*weights.reduce((a,b)=>a+b,0);
+  for(let i=0;i<weights.length;i++){roll-=weights[i];if(roll<=0)return RARITIES[i];}
   return "Common";
 }
-
-function getRandomFood(rarity) {
-  const options = foods.filter(food => food.rarity === rarity);
-  return options[Math.floor(Math.random() * options.length)] || foods[0];
+function availableFoods(){
+  return foods.filter(f=>state.unlockedWorlds.includes(f.world));
 }
-
-function openBox(boxType) {
-  const box = boxes[boxType];
-  if (!box) return;
-
-  if (money < box.price) {
-    showMessage("❌ Not Enough Money!", `You need $${box.price} to open this box.`);
-    return;
-  }
-
-  money -= box.price;
-  const food = getRandomFood(getRandomRarity(box.luck));
-  inventory[food.name] = (inventory[food.name] || 0) + 1;
-  boxesOpened++;
-
-  if (isWinterActive()) {
-    snowflakes += box.snowflakes;
-    dailyQuestData.boxes++;
-  }
-  if (isChristmasActive()) {
-    const candyReward = boxType === "basic" ? 4 : boxType === "premium" ? 7 : 12;
-    candyCanes += candyReward;
-    christmasQuestData.boxes++;
-  }
-
-  showFoodResult(food, box.name, inventory[food.name], false);
-  updateUI();
-  updateCollection();
-  updateQuestUI();
-  updateChristmasAvailability();
-  saveGame();
+function randomFood(box){
+  const luck=box.luck*(1+state.luckLevel*.18)*(1+state.rebirths*.03);
+  const rarity=weightedRarity(luck);
+  const pool=availableFoods().filter(f=>f.rarity===rarity);
+  const fallback=availableFoods();
+  const list=pool.length?pool:fallback;
+  return list[Math.floor(Math.random()*list.length)]||foods[0];
 }
-
-function weightedWinterFood() {
-  const total = winterFoods.reduce((sum, food) => sum + food.weight, 0);
-  let roll = Math.random() * total;
-  for (const food of winterFoods) {
-    roll -= food.weight;
-    if (roll <= 0) return food;
-  }
-  return winterFoods[0];
+function showResult(food,boxName){
+  state.inventory[food.name]=(state.inventory[food.name]||0)+1;
+  state.totalFoodsFound++;
+  state.lastResult={food,boxName};
+  document.getElementById("result").innerHTML=`<div class="result-card"><div class="result-food">${food.emoji}</div><h3>${food.name}</h3><span class="rarity ${rarityClass(food.rarity)}">${food.rarity}</span><p>${food.world} World · Owned: ${state.inventory[food.name]}</p><small>${boxName}</small></div>`;
 }
-
-function openWinterBox() {
-  if (!isWinterActive()) {
-    showMessage("❄️ Winter Box Unavailable", "The Winter Box can only be opened during the Winter Event.");
-    return;
-  }
-  if (snowflakes < 75) {
-    showMessage("❌ Not Enough Snowflakes!", `You need 75 Snowflakes. You currently have ${snowflakes}.`);
-    return;
-  }
-
-  snowflakes -= 75;
-  const food = weightedWinterFood();
-  winterInventory[food.name] = (winterInventory[food.name] || 0) + 1;
-  showFoodResult(food, "Winter Box", winterInventory[food.name], true);
-  updateUI();
-  updateWinterCollection();
-  saveGame();
+function openBox(id){
+  const box=boxes.find(b=>b.id===id);if(!box)return;
+  if(state.money<box.price){message("Not enough money",`You need ${moneyText(box.price)} to open the ${box.name}.`);return;}
+  state.money-=box.price;state.totalSpent+=box.price;state.boxesOpened++;state.dailyBoxes++;
+  const bonus=Math.floor(state.money*(state.boxLevel*.005));
+  if(bonus>0)state.money+=bonus;
+  const food=randomFood(box);showResult(food,box.name);
+  updateChallenges();updateAll();saveGame();
 }
-
-function buyWinterUpgrade() {
-  if (!isWinterActive()) {
-    showMessage("✨ Winter Shop Unavailable", "The Winter Shop is only available during the Winter Event.");
-    return;
-  }
-  if (snowflakes < 100) {
-    showMessage("❌ Not Enough Snowflakes!", `You need 100 Snowflakes. You currently have ${snowflakes}.`);
-    return;
-  }
-
-  snowflakes -= 100;
-  clickValue++;
-  winterUpgradeCount++;
-  showMessage("✨ Upgrade Purchased!", `Your money per click is now $${clickValue}!`);
-  updateUI();
-  saveGame();
+function message(title,body){document.getElementById("result").innerHTML=`<div class="message-card"><h3>${title}</h3><p>${body}</p></div>`;}
+function earnMoney(){
+  const reward=clickReward();state.money+=reward;state.totalClicks++;state.totalEarned+=reward;state.dailyClicks++;
+  updateChallenges();updateAll();saveGame();
 }
-
-function weightedChristmasFood() {
-  const luckMultiplier = 1 + christmasLuckLevel * 0.18;
-  const total = christmasFoods.reduce((sum, food) => {
-    const rarityIndex = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"].indexOf(food.rarity);
-    return sum + food.weight * Math.pow(luckMultiplier, Math.max(0, rarityIndex));
-  }, 0);
-  let roll = Math.random() * total;
-  for (const food of christmasFoods) {
-    const rarityIndex = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"].indexOf(food.rarity);
-    roll -= food.weight * Math.pow(luckMultiplier, Math.max(0, rarityIndex));
-    if (roll <= 0) return food;
-  }
-  return christmasFoods[0];
+function renderBoxes(){
+  document.getElementById("boxGrid").innerHTML=boxes.map(b=>`<article class="game-card box-card"><div class="card-emoji">${b.emoji}</div><h3>${b.name}</h3><strong class="price">${moneyText(b.price)}</strong><p>${b.description}</p><p class="muted">Luck ×${b.luck.toFixed(2)}</p><button class="primary" data-box="${b.id}" ${state.money<b.price?"disabled":""}>Open Box</button></article>`).join("");
+  document.querySelectorAll("[data-box]").forEach(btn=>btn.addEventListener("click",()=>openBox(btn.dataset.box)));
 }
-
-function openChristmasBox() {
-  if (!isChristmasActive()) {
-    showMessage("🎄 Christmas Box Unavailable", "The Christmas Box is available only during the Christmas Event.");
-    return;
-  }
-  if (candyCanes < 60) {
-    showMessage("🍬 Not Enough Candy Canes!", `You need 60 Candy Canes. You currently have ${candyCanes}.`);
-    return;
-  }
-  candyCanes -= 60;
-  const food = weightedChristmasFood();
-  christmasInventory[food.name] = (christmasInventory[food.name] || 0) + 1;
-  showFoodResult(food, "Christmas Box", christmasInventory[food.name], true);
-  updateUI();
-  updateChristmasCollection();
-  updateChristmasAvailability();
-  saveGame();
+function renderWorlds(){
+  document.getElementById("worldGrid").innerHTML=worldDefinitions.map(w=>{
+    const unlocked=state.unlockedWorlds.includes(w.id);
+    const found=w.foods.filter(f=>(state.inventory[f[0]]||0)>0).length;
+    return `<article class="game-card world-card ${unlocked?"unlocked":""}"><div class="card-emoji">${w.emoji}</div><h3>${w.name}</h3><p>${w.description}</p><p class="muted">${found}/${w.foods.length} foods discovered</p>${unlocked?'<span class="status">UNLOCKED</span>':`<strong class="price">${moneyText(w.cost)}</strong><button class="primary" data-world="${w.id}" ${state.money<w.cost?"disabled":""}>Unlock World</button>`}</article>`;
+  }).join("");
+  document.querySelectorAll("[data-world]").forEach(btn=>btn.addEventListener("click",()=>unlockWorld(btn.dataset.world)));
 }
-
-function buyChristmasClickUpgrade() {
-  if (!isChristmasActive()) return;
-  if (candyCanes < 120) {
-    showMessage("🍬 Not Enough Candy Canes!", "You need 120 Candy Canes for this upgrade.");
-    return;
-  }
-  candyCanes -= 120;
-  clickValue += 2;
-  christmasClickUpgradeCount++;
-  showMessage("✨ Festive Upgrade Purchased!", `You now earn $${clickValue} per click.`);
-  updateUI();
-  updateChristmasAvailability();
-  saveGame();
+function unlockWorld(id){
+  const w=worldDefinitions.find(x=>x.id===id);if(!w||state.unlockedWorlds.includes(id))return;
+  if(state.money<w.cost){message("Not enough money",`You need ${moneyText(w.cost)} to unlock ${w.name}.`);return;}
+  state.money-=w.cost;state.totalSpent+=w.cost;state.unlockedWorlds.push(id);
+  message("World unlocked!",`${w.emoji} ${w.name} is now open. Its foods can appear in your boxes!`);
+  updateAll();saveGame();
 }
-
-function buyChristmasLuckUpgrade() {
-  if (!isChristmasActive()) return;
-  if (christmasLuckLevel >= 5) {
-    showMessage("🍀 Maximum Luck Reached", "Your Holiday Luck is already at the maximum level.");
-    return;
-  }
-  const cost = 90 * (christmasLuckLevel + 1);
-  if (candyCanes < cost) {
-    showMessage("🍬 Not Enough Candy Canes!", `You need ${cost} Candy Canes for the next level.`);
-    return;
-  }
-  candyCanes -= cost;
-  christmasLuckLevel++;
-  showMessage("🍀 Holiday Luck Upgraded!", `Your Christmas Box luck is now level ${christmasLuckLevel} / 5.`);
-  updateUI();
-  updateChristmasAvailability();
-  saveGame();
+function renderUpgrades(){
+  document.getElementById("upgradeGrid").innerHTML=upgradeTypes.map(u=>{
+    const level=state[u.id+"Level"],cost=Math.floor(u.base*Math.pow(2.05,level));
+    return `<article class="game-card upgrade-card"><div class="card-emoji">${u.emoji}</div><h3>${u.name}</h3><p>${u.description}</p><div class="level">LEVEL ${level}/10</div><div class="progress"><span style="width:${level*10}%"></span></div><strong class="price">${level>=10?"MAX LEVEL":moneyText(cost)}</strong><button class="primary" data-upgrade="${u.id}" ${level>=10||state.money<cost?"disabled":""}>${level>=10?"Maxed":"Upgrade"}</button></article>`;
+  }).join("");
+  document.querySelectorAll("[data-upgrade]").forEach(btn=>btn.addEventListener("click",()=>buyUpgrade(btn.dataset.upgrade)));
 }
-
-function claimChristmasDailyReward() {
-  if (!isChristmasActive()) return;
-  const today = localDateKey();
-  if (christmasDailyRewardDate === today) {
-    showMessage("🎅 Daily Gift Already Claimed", "Come back tomorrow for another Christmas gift!");
-    return;
-  }
-  christmasDailyRewardDate = today;
-  candyCanes += 25;
-  showMessage("🎁 Daily Christmas Gift!", "You received 25 Candy Canes!");
-  updateUI();
-  updateChristmasAvailability();
-  saveGame();
+function buyUpgrade(id){
+  const u=upgradeTypes.find(x=>x.id===id);if(!u)return;
+  const key=id+"Level",level=state[key];if(level>=10)return;
+  const cost=Math.floor(u.base*Math.pow(2.05,level));
+  if(state.money<cost)return message("Not enough money",`You need ${moneyText(cost)} for this upgrade.`);
+  state.money-=cost;state.totalSpent+=cost;state[key]++;state.totalUpgrades++;
+  updateAll();saveGame();
 }
-
-function claimChristmasQuest(type) {
-  if (!isChristmasActive()) return;
-  refreshDailyQuests();
-  if (type === "boxes" && christmasQuestData.boxes >= 2 && !christmasQuestData.claimedBoxes) {
-    christmasQuestData.claimedBoxes = true;
-    candyCanes += 30;
-  } else if (type === "clicks" && christmasQuestData.clicks >= 150 && !christmasQuestData.claimedClicks) {
-    christmasQuestData.claimedClicks = true;
-    candyCanes += 20;
-  } else {
-    showMessage("🎯 Christmas Quest Not Ready", "Complete the challenge before claiming its Candy Cane reward.");
-    return;
-  }
-  showMessage("🎉 Christmas Quest Complete!", "Your Candy Canes have been added!");
-  updateUI();
-  updateChristmasQuestUI();
-  updateChristmasAvailability();
-  saveGame();
+function doRebirth(){
+  const req=rebirthRequirement();if(state.money<req)return;
+  const gained=Math.max(1,Math.floor(Math.sqrt(state.money/req)));
+  state.money=0;state.rebirths++;state.tokens+=gained;
+  // Tokens are a permanent progression counter; each rebirth also boosts clicks.
+  message("Rebirth complete!",`You earned ${gained} Rebirth Token${gained===1?"":"s"}. Your permanent click bonus increased!`);
+  updateAll();saveGame();
 }
-
-function updateChristmasQuestUI() {
-  const boxProgress = document.getElementById("christmasQuestBoxesProgress");
-  const clickProgress = document.getElementById("christmasQuestClicksProgress");
-  const boxClaim = document.getElementById("christmasQuestBoxesClaim");
-  const clickClaim = document.getElementById("christmasQuestClicksClaim");
-  const active = isChristmasActive();
-  if (boxProgress) boxProgress.textContent = `${Math.min(christmasQuestData.boxes, 2)} / 2`;
-  if (clickProgress) clickProgress.textContent = `${Math.min(christmasQuestData.clicks, 150)} / 150`;
-  if (boxClaim) {
-    boxClaim.disabled = !active || christmasQuestData.boxes < 2 || christmasQuestData.claimedBoxes;
-    boxClaim.textContent = christmasQuestData.claimedBoxes ? "Claimed ✓" : "Claim 30 🍬";
-  }
-  if (clickClaim) {
-    clickClaim.disabled = !active || christmasQuestData.clicks < 150 || christmasQuestData.claimedClicks;
-    clickClaim.textContent = christmasQuestData.claimedClicks ? "Claimed ✓" : "Claim 20 🍬";
+function dailyKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function previousDate(key){const d=new Date(key+"T12:00:00");d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function prepareDaily(){
+  const today=dailyKey();
+  if(state.dailyDate!==today){state.dailyDate=today;state.dailyClicks=0;state.dailyBoxes=0;state.challengeIds=[];state.challengeProgress={};state.claimedChallenges=[];ensureChallenges();}
+  const yesterday=previousDate(today);
+  if(state.lastLoginDate!==today){
+    state.loginStreak=state.lastLoginDate===yesterday?state.loginStreak+1:1;
+    state.lastLoginDate=today;
   }
 }
-
-function claimBoxQuest() {
-  if (!isWinterActive()) return;
-  refreshDailyQuests();
-
-  if (dailyQuestData.boxes < 3) {
-    showMessage("Quest Not Complete", "Open 3 regular food boxes first!");
-    return;
-  }
-  if (dailyQuestData.claimedBoxes) {
-    showMessage("Already Claimed", "You already claimed this quest reward today.");
-    return;
-  }
-
-  dailyQuestData.claimedBoxes = true;
-  snowflakes += 40;
-  showMessage("🎉 Quest Completed!", "You received 40 Snowflakes!");
-  updateUI();
-  updateQuestUI();
-  saveGame();
-}
-
-function claimClickQuest() {
-  if (!isWinterActive()) return;
-  refreshDailyQuests();
-
-  if (dailyQuestData.clicks < 100) {
-    showMessage("Quest Not Complete", "Earn $100 by clicking the coin first!");
-    return;
-  }
-  if (dailyQuestData.claimedClicks) {
-    showMessage("Already Claimed", "You already claimed this quest reward today.");
-    return;
-  }
-
-  dailyQuestData.claimedClicks = true;
-  snowflakes += 25;
-  showMessage("🎉 Quest Completed!", "You received 25 Snowflakes!");
-  updateUI();
-  updateQuestUI();
-  saveGame();
-}
-
-// Called by the HTML quest buttons.
-function claimQuest(type) {
-  if (type === "boxes") claimBoxQuest();
-  if (type === "clicks") claimClickQuest();
-}
-
-function updateQuestUI() {
-  const boxProgress = document.getElementById("questBoxesProgress");
-  const clickProgress = document.getElementById("questClicksProgress");
-  const boxClaim = document.getElementById("questBoxesClaim");
-  const clickClaim = document.getElementById("questClicksClaim");
-  const active = isWinterActive();
-
-  if (boxProgress) boxProgress.textContent = `${Math.min(dailyQuestData.boxes, 3)} / 3`;
-  if (clickProgress) clickProgress.textContent = `${Math.min(dailyQuestData.clicks, 100)} / 100`;
-
-  if (boxClaim) {
-    boxClaim.disabled = !active || dailyQuestData.boxes < 3 || dailyQuestData.claimedBoxes;
-    boxClaim.textContent = dailyQuestData.claimedBoxes ? "Claimed" : "Claim 40 ❄️";
-  }
-  if (clickClaim) {
-    clickClaim.disabled = !active || dailyQuestData.clicks < 100 || dailyQuestData.claimedClicks;
-    clickClaim.textContent = dailyQuestData.claimedClicks ? "Claimed" : "Claim 25 ❄️";
+const challengePool=[
+  {id:"click10",name:"Warm Up",desc:"Click the coin 10 times.",goal:10,reward:250,type:"click"},
+  {id:"click20",name:"Quick Fingers",desc:"Click the coin 20 times.",goal:20,reward:500,type:"click"},
+  {id:"click50",name:"Clicking Session",desc:"Click the coin 50 times.",goal:50,reward:900,type:"click"},
+  {id:"click100",name:"Coin Collector",desc:"Click the coin 100 times.",goal:100,reward:1500,type:"click"},
+  {id:"click200",name:"Click Champion",desc:"Click the coin 200 times.",goal:200,reward:3000,type:"click"},
+  {id:"box1",name:"First Discovery",desc:"Open 1 food box.",goal:1,reward:200,type:"box"},
+  {id:"box2",name:"Double Discovery",desc:"Open 2 food boxes.",goal:2,reward:450,type:"box"},
+  {id:"box3",name:"Box Opener",desc:"Open 3 food boxes.",goal:3,reward:750,type:"box"},
+  {id:"box5",name:"Box Collector",desc:"Open 5 food boxes.",goal:5,reward:1200,type:"box"},
+  {id:"box10",name:"Box Marathon",desc:"Open 10 food boxes.",goal:10,reward:2500,type:"box"},
+  {id:"earn500",name:"Small Savings",desc:"Earn $500 by clicking today.",goal:500,reward:250,type:"earn"},
+  {id:"earn1000",name:"Pocket Change",desc:"Earn $1,000 by clicking today.",goal:1000,reward:450,type:"earn"},
+  {id:"earn2500",name:"Pocket Builder",desc:"Earn $2,500 by clicking today.",goal:2500,reward:800,type:"earn"},
+  {id:"earn5000",name:"Big Day",desc:"Earn $5,000 by clicking today.",goal:5000,reward:1500,type:"earn"},
+  {id:"earn10000",name:"Money Maker",desc:"Earn $10,000 by clicking today.",goal:10000,reward:3000,type:"earn"},
+  {id:"earn25000",name:"High Roller",desc:"Earn $25,000 by clicking today.",goal:25000,reward:6000,type:"earn"},
+  {id:"click300",name:"Dedicated Clicker",desc:"Click the coin 300 times.",goal:300,reward:4500,type:"click"},
+  {id:"box15",name:"Box Specialist",desc:"Open 15 food boxes.",goal:15,reward:4000,type:"box"},
+  {id:"earn50000",name:"Fortune Builder",desc:"Earn $50,000 by clicking today.",goal:50000,reward:10000,type:"earn"},
+  {id:"click500",name:"Clicking Legend",desc:"Click the coin 500 times.",goal:500,reward:7500,type:"click"}
+];
+function ensureChallenges(){
+  if(state.challengeIds.length===0){
+    const pool=[...challengePool].sort(()=>Math.random()-.5);
+    state.challengeIds=pool.slice(0,3).map(x=>x.id);
+    state.challengeProgress={};state.claimedChallenges=[];
   }
 }
-
-function showFoodResult(food, boxName, quantity, isWinter) {
-  const result = document.getElementById("result");
-  if (!result) return;
-
-  result.innerHTML = `
-    <div class="result-card ${isWinter ? "winter-result" : ""}">
-      <div class="result-food">${food.emoji}</div>
-      <div class="result-name">${food.name}</div>
-      <div class="result-rarity ${rarityClass(food.rarity)}">${food.rarity}</div>
-      <p class="result-owned">${boxName} • Owned: ${quantity}</p>
-    </div>
-  `;
-}
-
-function showMessage(title, message) {
-  const result = document.getElementById("result");
-  if (!result) return;
-  result.innerHTML = `<div class="message-card"><h3>${title}</h3><p>${message}</p></div>`;
-}
-
-function updateUI() {
-  const moneyElement = document.getElementById("money");
-  const boxesElement = document.getElementById("boxCount");
-  const foodElement = document.getElementById("foodCount");
-  const snowflakesElement = document.getElementById("snowflakes");
-  const candyCanesElement = document.getElementById("candyCanes");
-  const clickValueElement = document.getElementById("clickValue");
-
-  if (moneyElement) moneyElement.textContent = `$${money.toLocaleString()}`;
-  if (boxesElement) boxesElement.textContent = boxesOpened.toLocaleString();
-  if (foodElement) foodElement.textContent = foods.filter(food => (inventory[food.name] || 0) > 0).length;
-  if (snowflakesElement) snowflakesElement.textContent = snowflakes.toLocaleString();
-  if (candyCanesElement) candyCanesElement.textContent = candyCanes.toLocaleString();
-  if (clickValueElement) clickValueElement.textContent = clickValue.toLocaleString();
-
-  document.querySelectorAll(".box-card button").forEach((button, index) => {
-    const type = ["basic", "premium", "legendary"][index];
-    if (type) button.disabled = money < boxes[type].price;
-  });
-
-  const active = isWinterActive();
-  const winterBoxButton = document.getElementById("winterBoxButton");
-  const upgradeButton = document.getElementById("upgradeButton");
-  if (winterBoxButton) winterBoxButton.disabled = !active || snowflakes < 75;
-  if (upgradeButton) upgradeButton.disabled = !active || snowflakes < 100;
-
-  updateQuestUI();
-  updateChristmasAvailability();
-}
-
-function renderCollection(containerId, foodList, ownedItems, isWinter = false) {
-  const collection = document.getElementById(containerId);
-  if (!collection) return;
-
-  collection.innerHTML = "";
-  foodList.forEach(food => {
-    const quantity = Number(ownedItems[food.name]) || 0;
-    const collected = quantity > 0;
-    const item = document.createElement("div");
-    item.className = `food-card ${rarityBorderClass(food.rarity)} ${isWinter ? "winter-food-card" : ""}`;
-    item.innerHTML = `
-      <div class="food-icon">${collected ? food.emoji : "❔"}</div>
-      <h3>${collected ? food.name : "???"}</h3>
-      <p class="${rarityClass(food.rarity)}">${food.rarity}</p>
-      <p class="quantity">Owned: ${quantity}</p>
-    `;
-    collection.appendChild(item);
+function updateChallenges(){
+  state.challengeIds.forEach(id=>{
+    const c=challengePool.find(x=>x.id===id);if(!c)return;
+    if(c.type==="click")state.challengeProgress[id]=state.dailyClicks;
+    if(c.type==="box")state.challengeProgress[id]=state.dailyBoxes;
+    if(c.type==="earn")state.challengeProgress[id]=Math.min(c.goal,(state.challengeProgress[id]||0)+clickReward());
   });
 }
-
-function updateCollection() {
-  renderCollection("foodCollection", foods, inventory, false);
+function claimChallenge(id){
+  const c=challengePool.find(x=>x.id===id);if(!c||state.claimedChallenges.includes(id))return;
+  if((state.challengeProgress[id]||0)<c.goal)return;
+  state.claimedChallenges.push(id);state.money+=c.reward;state.totalEarned+=c.reward;
+  updateAll();saveGame();
 }
-
-function updateWinterCollection() {
-  renderCollection("winterCollection", winterFoods, winterInventory, true);
+function claimDaily(){
+  const today=dailyKey();if(state.loginClaimDate===today)return;
+  const reward=100+Math.min(14,state.loginStreak-1)*50;
+  state.money+=reward;state.totalEarned+=reward;state.loginClaimDate=today;
+  updateAll();saveGame();message("Daily reward claimed!",`You received ${moneyText(reward)}. Come back tomorrow!`);
 }
-
-function updateChristmasCollection() {
-  renderCollection("christmasCollection", christmasFoods, christmasInventory, true);
+function renderDaily(){
+  const today=dailyKey(),reward=100+Math.min(14,state.loginStreak-1)*50;
+  document.getElementById("streakText").textContent=`🔥 Current login streak: ${state.loginStreak} day${state.loginStreak===1?"":"s"}`;
+  document.getElementById("loginReward").textContent=moneyText(reward);
+  const loginBtn=document.getElementById("claimLoginButton");
+  loginBtn.disabled=state.loginClaimDate===today;loginBtn.textContent=loginBtn.disabled?"Claimed Today ✓":"Claim Daily Reward";
+  document.getElementById("challengeList").innerHTML=state.challengeIds.map(id=>{
+    const c=challengePool.find(x=>x.id===id);if(!c)return "";
+    const p=Math.min(c.goal,state.challengeProgress[id]||0),claimed=state.claimedChallenges.includes(id);
+    return `<div class="challenge"><div><strong>${c.name}</strong><p>${c.desc}</p><small>${p.toLocaleString()} / ${c.goal.toLocaleString()} · Reward ${moneyText(c.reward)}</small></div><button class="secondary" data-challenge="${id}" ${claimed||p<c.goal?"disabled":""}>${claimed?"Claimed":"Claim"}</button></div>`;
+  }).join("");
+  document.querySelectorAll("[data-challenge]").forEach(b=>b.addEventListener("click",()=>claimChallenge(b.dataset.challenge)));
 }
-
-function resetGame() {
-  const confirmed = window.confirm("Reset all Food Box Simulator progress? This cannot be undone.");
-  if (!confirmed) return;
-
-  money = 0;
-  boxesOpened = 0;
-  inventory = {};
-  clickValue = 1;
-  snowflakes = 0;
-  winterInventory = {};
-  winterUpgradeCount = 0;
-  clicksSinceSnowflake = 0;
-  candyCanes = 0;
-  christmasInventory = {};
-  clicksSinceCandyCane = 0;
-  christmasClickUpgradeCount = 0;
-  christmasLuckLevel = 0;
-  christmasDailyRewardDate = "";
-  christmasQuestData = { date: localDateKey(), boxes: 0, clicks: 0, claimedBoxes: false, claimedClicks: false };
-  dailyQuestData = { date: localDateKey(), boxes: 0, clicks: 0, claimedBoxes: false, claimedClicks: false };
-
-  try {
-    localStorage.removeItem(SAVE_KEY);
-  } catch (error) {
-    console.error("Could not clear saved game:", error);
-  }
-
-  const result = document.getElementById("result");
-  if (result) result.innerHTML = "<p>Game reset. Open a box to discover a food!</p>";
-  updateUI();
-  updateCollection();
-  updateWinterCollection();
-  updateChristmasCollection();
-  updateEventAvailability();
-  updateChristmasAvailability();
-  saveGame();
+function renderAchievements(){
+  document.getElementById("achievementGrid").innerHTML=achievementDefinitions.map(([name,desc,check,reward],i)=>{
+    const done=state.claimedAchievements.includes(i);
+    return `<article class="achievement ${done?"earned":""}"><div class="achievement-icon">${done?"🏅":"🔒"}</div><div><strong>${name}</strong><p>${desc}</p><small>Reward: ${moneyText(reward)} ${done?"· Claimed":"· "+(check(state)?"Ready to claim":"In progress")}</small></div><button class="secondary" data-achievement="${i}" ${done||!check(state)?"disabled":""}>${done?"Claimed": "Claim"}</button></article>`;
+  }).join("");
+  document.querySelectorAll("[data-achievement]").forEach(b=>b.addEventListener("click",()=>claimAchievement(Number(b.dataset.achievement))));
 }
-
-function initializeGame() {
-  document.getElementById("coinButton")?.addEventListener("click", earnMoney);
-  document.getElementById("resetButton")?.addEventListener("click", resetGame);
-  loadGame();
-  updateCountdowns();
-
-  window.setInterval(() => {
-    refreshDailyQuests();
-    updateCountdowns();
-    updateUI();
-    updateChristmasAvailability();
-  }, 1000);
-
-  window.setInterval(saveGame, 10000);
-  window.addEventListener("beforeunload", saveGame);
+function claimAchievement(i){
+  const a=achievementDefinitions[i];if(!a||state.claimedAchievements.includes(i)||!a[2](state))return;
+  state.claimedAchievements.push(i);state.money+=a[3];state.totalEarned+=a[3];updateAll();saveGame();
 }
-
-initializeGame();
+function renderCollection(){
+  const search=document.getElementById("foodSearch").value.toLowerCase();
+  const rarity=document.getElementById("rarityFilter").value;
+  const world=document.getElementById("worldFilter").value;
+  const list=foods.filter(f=>(!search||f.name.toLowerCase().includes(search))&&(rarity==="all"||f.rarity===rarity)&&(world==="all"||f.world===world));
+  document.getElementById("foodCollection").innerHTML=list.map(f=>{
+    const qty=state.inventory[f.name]||0,found=qty>0;
+    return `<article class="food-item ${f.rarity.toLowerCase()}-border ${found?"found":""}"><div>${found?f.emoji:"❔"}</div><strong>${found?f.name:"???"}</strong><span class="rarity ${f.rarity.toLowerCase()}">${f.rarity}</span><small>${f.world} · Owned: ${qty}</small></article>`;
+  }).join("");
+  document.getElementById("collectionEmpty").classList.toggle("hidden",list.length>0);
+}
+function renderLegacy(containerId,list,inventory){
+  document.getElementById(containerId).innerHTML=list.map(f=>{
+    const qty=inventory[f.name]||0;
+    return `<article class="food-item ${f.rarity.toLowerCase()}-border ${qty>0?"found":""}"><div>${qty>0?f.emoji:"❔"}</div><strong>${qty>0?f.name:"???"}</strong><span class="rarity ${f.rarity.toLowerCase()}">${f.rarity}</span><small>Owned: ${qty}</small></article>`;
+  }).join("");
+}
+function renderStats(){
+  const rows=[
+    ["Total clicks",state.totalClicks.toLocaleString()],["Total money earned",moneyText(state.totalEarned)],
+    ["Total money spent",moneyText(state.totalSpent)],["Foods discovered",`${ownedCount()} / ${foods.length}`],
+    ["Food copies collected",state.totalFoodsFound.toLocaleString()],["Total upgrades",state.totalUpgrades.toLocaleString()],
+    ["Achievements claimed",`${state.claimedAchievements.length} / 25`],["Daily login streak",`${state.loginStreak} days`],
+    ["Rebirth tokens earned",state.tokens.toLocaleString()],["Worlds unlocked",`${state.unlockedWorlds.length} / 5`]
+  ];
+  document.getElementById("statisticsGrid").innerHTML=rows.map(([a,b])=>`<div class="stat-line"><span>${a}</span><strong>${b}</strong></div>`).join("");
+}
+function renderRebirth(){
+  const req=rebirthRequirement();
+  document.getElementById("rebirthTitle").textContent=`Rebirth ${state.rebirths+1}`;
+  document.getElementById("rebirthInfo").textContent=`Requirement: ${moneyText(req)} · Current money: ${moneyText(state.money)} · Reward: ${Math.max(1,Math.floor(Math.sqrt(state.money/req)))} token(s)`;
+  document.getElementById("rebirthBonus").textContent=`+${rebirthBonus()}%`;
+  document.getElementById("rebirthButton").disabled=state.money<req;
+}
+function updateAll(){
+  document.getElementById("money").textContent=moneyText(state.money);
+  document.getElementById("foodCount").textContent=`${ownedCount()}/${foods.length}`;
+  document.getElementById("boxCount").textContent=state.boxesOpened.toLocaleString();
+  document.getElementById("rebirthCount").textContent=state.rebirths.toLocaleString();
+  document.getElementById("tokenCount").textContent=state.tokens.toLocaleString();
+  document.getElementById("worldCount").textContent=`${state.unlockedWorlds.length}/5`;
+  document.getElementById("clickValue").textContent=moneyText(clickReward());
+  renderBoxes();renderWorlds();renderUpgrades();renderRebirth();renderDaily();renderAchievements();renderCollection();
+  renderLegacy("winterCollection",legacyWinter,state.legacyWinter);
+  renderLegacy("christmasCollection",legacyChristmas,state.legacyChristmas);
+  renderStats();
+}
+function resetGame(){
+  if(!confirm("Reset all Food Box Simulator progress? This cannot be undone."))return;
+  localStorage.removeItem(SAVE_KEY);state=createDefaultState();prepareDaily();updateAll();
+  message("Game reset","Your new Food Box Simulator journey starts now.");saveGame();
+}
+function init(){
+  loadGame();prepareDaily();
+  document.getElementById("coinButton").addEventListener("click",earnMoney);
+  document.getElementById("rebirthButton").addEventListener("click",doRebirth);
+  document.getElementById("claimLoginButton").addEventListener("click",claimDaily);
+  document.getElementById("resetButton").addEventListener("click",resetGame);
+  ["foodSearch","rarityFilter","worldFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="foodSearch"?"input":"change",renderCollection));
+  updateAll();saveGame();
+  setInterval(()=>{prepareDaily();updateAll();saveGame();},30000);
+  window.addEventListener("beforeunload",saveGame);
+}
+init();
