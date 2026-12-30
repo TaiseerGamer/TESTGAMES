@@ -49,11 +49,13 @@ const worldDefinitions = [
 ];
 
 const foods = worldDefinitions.flatMap(w=>w.foods.map(f=>({...f,world:w.id})));
+
 const legacyWinter = [
   ["Frost Cookie","🍪❄️","Common"],["Snowflake Candy","🍬","Common"],["Hot Cocoa","☕","Uncommon"],["Gingerbread","🍪","Uncommon"],
   ["Snowman Cupcake","🧁","Rare"],["Frozen Donut","🍩🧊","Rare"],["Crystal Ice Cream","🍨💎","Epic"],["Frostbite Cake","🎂❄️","Epic"],
   ["Aurora Dessert","🍧🌌","Legendary"],["Glacier Golden Feast","🍱💠","Mythic"]
 ].map(([name,emoji,rarity])=>({name,emoji,rarity}));
+
 const legacyChristmas = [
   ["Candy Cane Cookie","🍪🍬","Common"],["Mint Chocolate","🍫","Common"],["Christmas Pudding","🍮","Uncommon"],["Peppermint Cocoa","☕🍬","Uncommon"],
   ["Reindeer Cupcake","🧁🦌","Rare"],["Snow Globe Donut","🍩❄️","Rare"],["Holiday Macaron","🍬🎄","Epic"],["Golden Gingerbread","🍪✨","Epic"],
@@ -106,6 +108,7 @@ const achievementDefinitions = [
 ];
 
 let state = createDefaultState();
+
 function createDefaultState(){
   return {
     money:0, boxesOpened:0, inventory:{}, clickLevel:0, legacyClickBonus:0, luckLevel:0, boxLevel:0,
@@ -116,20 +119,21 @@ function createDefaultState(){
     legacyWinter:{}, legacyChristmas:{}, lastResult:null
   };
 }
+
 function number(v,min=0){return Math.max(min,Number(v)||0);}
+
 function loadGame(){
   try{
     const raw=localStorage.getItem(SAVE_KEY);
     if(!raw)return;
     const old=JSON.parse(raw)||{};
     const fresh=createDefaultState();
-    // Migrate all v0.0.3 fields without resetting normal progress.
+
     state={...fresh,...old};
     state.money=number(old.money);
     state.boxesOpened=number(old.boxesOpened);
     state.inventory=old.inventory&&typeof old.inventory==="object"?old.inventory:{};
     state.clickLevel=number(old.clickLevel);
-    // v0.0.3 stored click power as one combined value. Preserve that power.
     state.legacyClickBonus=Math.max(number(old.legacyClickBonus),Math.max(0,number(old.clickValue,1)-1));
     state.luckLevel=number(old.luckLevel);
     state.boxLevel=number(old.boxLevel);
@@ -149,24 +153,34 @@ function loadGame(){
     state.loginStreak=number(old.loginStreak);
     state.lastLoginDate=old.lastLoginDate||"";
     state.loginClaimDate=old.loginClaimDate||"";
-    // Keep old event collections as permanent legacy collections.
     state.legacyWinter={...(old.legacyWinter||{}),...(old.winterInventory||{})};
     state.legacyChristmas={...(old.legacyChristmas||{}),...(old.christmasInventory||{})};
-    // Retire temporary event currencies and event-only upgrade/quest data after archiving foods.
-    ["winterInventory","christmasInventory","snowflakes","candyCanes","clicksSinceSnowflake",
-     "clicksSinceCandyCane","winterUpgradeCount","christmasClickUpgradeCount","christmasLuckLevel",
-     "christmasDailyRewardDate","christmasQuestData","dailyQuestData"].forEach(k=>delete state[k]);
+
+    [
+      "winterInventory","christmasInventory","snowflakes","candyCanes",
+      "clicksSinceSnowflake","clicksSinceCandyCane","winterUpgradeCount",
+      "christmasClickUpgradeCount","christmasLuckLevel","christmasDailyRewardDate",
+      "christmasQuestData","dailyQuestData"
+    ].forEach(k=>delete state[k]);
+
     state.dailyDate=old.dailyDate||"";
     state.dailyClicks=number(old.dailyClicks);
     state.dailyBoxes=number(old.dailyBoxes);
     ensureChallenges();
-  }catch(e){console.warn("Save migration issue:",e);}
+  }catch(e){
+    console.warn("Save migration issue:",e);
+  }
 }
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){console.error("Save failed:",e);}}
+
+function saveGame(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}
+  catch(e){console.error("Save failed:",e);}
+}
+
 function moneyText(n){return "$"+Math.floor(n).toLocaleString();}
 function ownedCount(){return foods.filter(f=>(state.inventory[f.name]||0)>0).length;}
 function totalUpgradeLevels(){return state.clickLevel+state.luckLevel+state.boxLevel;}
-function clickReward(){return Math.max(1,1+state.clickLevel+state.legacyClickBonus+state.rebirths)* (1+state.rebirths*.1);}
+function clickReward(){return Math.max(1,1+state.clickLevel+state.legacyClickBonus+state.rebirths)*(1+state.rebirths*.1);}
 function rebirthRequirement(){return 1000000*Math.pow(5,state.rebirths);}
 function rebirthBonus(){return state.rebirths*10;}
 function hasRarity(r){return foods.some(f=>f.rarity===r&&(state.inventory[f.name]||0)>0);}
@@ -175,12 +189,17 @@ function rarityClass(r){return r.toLowerCase();}
 function weightedRarity(luck){
   const weights=RARITY_WEIGHTS.map((w,i)=>w*Math.pow(luck,i*.85));
   let roll=Math.random()*weights.reduce((a,b)=>a+b,0);
-  for(let i=0;i<weights.length;i++){roll-=weights[i];if(roll<=0)return RARITIES[i];}
+  for(let i=0;i<weights.length;i++){
+    roll-=weights[i];
+    if(roll<=0)return RARITIES[i];
+  }
   return "Common";
 }
+
 function availableFoods(){
   return foods.filter(f=>state.unlockedWorlds.includes(f.world));
 }
+
 function randomFood(box){
   const luck=box.luck*(1+state.luckLevel*.18)*(1+state.rebirths*.03);
   const rarity=weightedRarity(luck);
@@ -189,30 +208,54 @@ function randomFood(box){
   const list=pool.length?pool:fallback;
   return list[Math.floor(Math.random()*list.length)]||foods[0];
 }
+
 function showResult(food,boxName){
   state.inventory[food.name]=(state.inventory[food.name]||0)+1;
   state.totalFoodsFound++;
   state.lastResult={food,boxName};
   document.getElementById("result").innerHTML=`<div class="result-card"><div class="result-food">${food.emoji}</div><h3>${food.name}</h3><span class="rarity ${rarityClass(food.rarity)}">${food.rarity}</span><p>${food.world} World · Owned: ${state.inventory[food.name]}</p><small>${boxName}</small></div>`;
 }
+
 function openBox(id){
-  const box=boxes.find(b=>b.id===id);if(!box)return;
-  if(state.money<box.price){message("Not enough money",`You need ${moneyText(box.price)} to open the ${box.name}.`);return;}
-  state.money-=box.price;state.totalSpent+=box.price;state.boxesOpened++;state.dailyBoxes++;
+  const box=boxes.find(b=>b.id===id);
+  if(!box)return;
+  if(state.money<box.price){
+    message("Not enough money",`You need ${moneyText(box.price)} to open the ${box.name}.`);
+    return;
+  }
+  state.money-=box.price;
+  state.totalSpent+=box.price;
+  state.boxesOpened++;
+  state.dailyBoxes++;
   const bonus=Math.floor(state.money*(state.boxLevel*.005));
   if(bonus>0)state.money+=bonus;
-  const food=randomFood(box);showResult(food,box.name);
-  updateChallenges();updateAll();saveGame();
+  const food=randomFood(box);
+  showResult(food,box.name);
+  updateChallenges();
+  updateAll();
+  saveGame();
 }
-function message(title,body){document.getElementById("result").innerHTML=`<div class="message-card"><h3>${title}</h3><p>${body}</p></div>`;}
+
+function message(title,body){
+  document.getElementById("result").innerHTML=`<div class="message-card"><h3>${title}</h3><p>${body}</p></div>`;
+}
+
 function earnMoney(){
-  const reward=clickReward();state.money+=reward;state.totalClicks++;state.totalEarned+=reward;state.dailyClicks++;
-  updateChallenges();updateAll();saveGame();
+  const reward=clickReward();
+  state.money+=reward;
+  state.totalClicks++;
+  state.totalEarned+=reward;
+  state.dailyClicks++;
+  updateChallenges();
+  updateAll();
+  saveGame();
 }
+
 function renderBoxes(){
   document.getElementById("boxGrid").innerHTML=boxes.map(b=>`<article class="game-card box-card"><div class="card-emoji">${b.emoji}</div><h3>${b.name}</h3><strong class="price">${moneyText(b.price)}</strong><p>${b.description}</p><p class="muted">Luck ×${b.luck.toFixed(2)}</p><button class="primary" data-box="${b.id}" ${state.money<b.price?"disabled":""}>Open Box</button></article>`).join("");
   document.querySelectorAll("[data-box]").forEach(btn=>btn.addEventListener("click",()=>openBox(btn.dataset.box)));
 }
+
 function renderWorlds(){
   document.getElementById("worldGrid").innerHTML=worldDefinitions.map(w=>{
     const unlocked=state.unlockedWorlds.includes(w.id);
@@ -221,47 +264,88 @@ function renderWorlds(){
   }).join("");
   document.querySelectorAll("[data-world]").forEach(btn=>btn.addEventListener("click",()=>unlockWorld(btn.dataset.world)));
 }
+
 function unlockWorld(id){
-  const w=worldDefinitions.find(x=>x.id===id);if(!w||state.unlockedWorlds.includes(id))return;
-  if(state.money<w.cost){message("Not enough money",`You need ${moneyText(w.cost)} to unlock ${w.name}.`);return;}
-  state.money-=w.cost;state.totalSpent+=w.cost;state.unlockedWorlds.push(id);
+  const w=worldDefinitions.find(x=>x.id===id);
+  if(!w||state.unlockedWorlds.includes(id))return;
+  if(state.money<w.cost){
+    message("Not enough money",`You need ${moneyText(w.cost)} to unlock ${w.name}.`);
+    return;
+  }
+  state.money-=w.cost;
+  state.totalSpent+=w.cost;
+  state.unlockedWorlds.push(id);
   message("World unlocked!",`${w.emoji} ${w.name} is now open. Its foods can appear in your boxes!`);
-  updateAll();saveGame();
+  updateAll();
+  saveGame();
 }
+
 function renderUpgrades(){
   document.getElementById("upgradeGrid").innerHTML=upgradeTypes.map(u=>{
-    const level=state[u.id+"Level"],cost=Math.floor(u.base*Math.pow(2.05,level));
+    const level=state[u.id+"Level"];
+    const cost=Math.floor(u.base*Math.pow(2.05,level));
     return `<article class="game-card upgrade-card"><div class="card-emoji">${u.emoji}</div><h3>${u.name}</h3><p>${u.description}</p><div class="level">LEVEL ${level}/10</div><div class="progress"><span style="width:${level*10}%"></span></div><strong class="price">${level>=10?"MAX LEVEL":moneyText(cost)}</strong><button class="primary" data-upgrade="${u.id}" ${level>=10||state.money<cost?"disabled":""}>${level>=10?"Maxed":"Upgrade"}</button></article>`;
   }).join("");
   document.querySelectorAll("[data-upgrade]").forEach(btn=>btn.addEventListener("click",()=>buyUpgrade(btn.dataset.upgrade)));
 }
+
 function buyUpgrade(id){
-  const u=upgradeTypes.find(x=>x.id===id);if(!u)return;
-  const key=id+"Level",level=state[key];if(level>=10)return;
+  const u=upgradeTypes.find(x=>x.id===id);
+  if(!u)return;
+  const key=id+"Level";
+  const level=state[key];
+  if(level>=10)return;
   const cost=Math.floor(u.base*Math.pow(2.05,level));
   if(state.money<cost)return message("Not enough money",`You need ${moneyText(cost)} for this upgrade.`);
-  state.money-=cost;state.totalSpent+=cost;state[key]++;state.totalUpgrades++;
-  updateAll();saveGame();
+  state.money-=cost;
+  state.totalSpent+=cost;
+  state[key]++;
+  state.totalUpgrades++;
+  updateAll();
+  saveGame();
 }
+
 function doRebirth(){
-  const req=rebirthRequirement();if(state.money<req)return;
+  const req=rebirthRequirement();
+  if(state.money<req)return;
   const gained=Math.max(1,Math.floor(Math.sqrt(state.money/req)));
-  state.money=0;state.rebirths++;state.tokens+=gained;
-  // Tokens are a permanent progression counter; each rebirth also boosts clicks.
+  state.money=0;
+  state.rebirths++;
+  state.tokens+=gained;
   message("Rebirth complete!",`You earned ${gained} Rebirth Token${gained===1?"":"s"}. Your permanent click bonus increased!`);
-  updateAll();saveGame();
+  updateAll();
+  saveGame();
 }
-function dailyKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
-function previousDate(key){const d=new Date(key+"T12:00:00");d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+
+function dailyKey(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function previousDate(key){
+  const d=new Date(key+"T12:00:00");
+  d.setDate(d.getDate()-1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
 function prepareDaily(){
   const today=dailyKey();
-  if(state.dailyDate!==today){state.dailyDate=today;state.dailyClicks=0;state.dailyBoxes=0;state.challengeIds=[];state.challengeProgress={};state.claimedChallenges=[];ensureChallenges();}
+  if(state.dailyDate!==today){
+    state.dailyDate=today;
+    state.dailyClicks=0;
+    state.dailyBoxes=0;
+    state.challengeIds=[];
+    state.challengeProgress={};
+    state.claimedChallenges=[];
+    ensureChallenges();
+  }
   const yesterday=previousDate(today);
   if(state.lastLoginDate!==today){
     state.loginStreak=state.lastLoginDate===yesterday?state.loginStreak+1:1;
     state.lastLoginDate=today;
   }
 }
+
 const challengePool=[
   {id:"click10",name:"Warm Up",desc:"Click the coin 10 times.",goal:10,reward:250,type:"click"},
   {id:"click20",name:"Quick Fingers",desc:"Click the coin 20 times.",goal:20,reward:500,type:"click"},
@@ -284,84 +368,157 @@ const challengePool=[
   {id:"earn50000",name:"Fortune Builder",desc:"Earn $50,000 by clicking today.",goal:50000,reward:10000,type:"earn"},
   {id:"click500",name:"Clicking Legend",desc:"Click the coin 500 times.",goal:500,reward:7500,type:"click"}
 ];
+
 function ensureChallenges(){
   if(state.challengeIds.length===0){
     const pool=[...challengePool].sort(()=>Math.random()-.5);
     state.challengeIds=pool.slice(0,3).map(x=>x.id);
-    state.challengeProgress={};state.claimedChallenges=[];
+    state.challengeProgress={};
+    state.claimedChallenges=[];
   }
 }
+
 function updateChallenges(){
   state.challengeIds.forEach(id=>{
-    const c=challengePool.find(x=>x.id===id);if(!c)return;
+    const c=challengePool.find(x=>x.id===id);
+    if(!c)return;
     if(c.type==="click")state.challengeProgress[id]=state.dailyClicks;
     if(c.type==="box")state.challengeProgress[id]=state.dailyBoxes;
     if(c.type==="earn")state.challengeProgress[id]=Math.min(c.goal,(state.challengeProgress[id]||0)+clickReward());
   });
 }
+
 function claimChallenge(id){
-  const c=challengePool.find(x=>x.id===id);if(!c||state.claimedChallenges.includes(id))return;
+  const c=challengePool.find(x=>x.id===id);
+  if(!c||state.claimedChallenges.includes(id))return;
   if((state.challengeProgress[id]||0)<c.goal)return;
-  state.claimedChallenges.push(id);state.money+=c.reward;state.totalEarned+=c.reward;
-  updateAll();saveGame();
+  state.claimedChallenges.push(id);
+  state.money+=c.reward;
+  state.totalEarned+=c.reward;
+  updateAll();
+  saveGame();
 }
+
 function claimDaily(){
-  const today=dailyKey();if(state.loginClaimDate===today)return;
+  const today=dailyKey();
+  if(state.loginClaimDate===today)return;
   const reward=100+Math.min(14,state.loginStreak-1)*50;
-  state.money+=reward;state.totalEarned+=reward;state.loginClaimDate=today;
-  updateAll();saveGame();message("Daily reward claimed!",`You received ${moneyText(reward)}. Come back tomorrow!`);
+  state.money+=reward;
+  state.totalEarned+=reward;
+  state.loginClaimDate=today;
+  updateAll();
+  saveGame();
+  message("Daily reward claimed!",`You received ${moneyText(reward)}. Come back tomorrow!`);
 }
+
 function renderDaily(){
-  const today=dailyKey(),reward=100+Math.min(14,state.loginStreak-1)*50;
+  const today=dailyKey();
+  const reward=100+Math.min(14,state.loginStreak-1)*50;
   document.getElementById("streakText").textContent=`🔥 Current login streak: ${state.loginStreak} day${state.loginStreak===1?"":"s"}`;
   document.getElementById("loginReward").textContent=moneyText(reward);
   const loginBtn=document.getElementById("claimLoginButton");
-  loginBtn.disabled=state.loginClaimDate===today;loginBtn.textContent=loginBtn.disabled?"Claimed Today ✓":"Claim Daily Reward";
+  loginBtn.disabled=state.loginClaimDate===today;
+  loginBtn.textContent=loginBtn.disabled?"Claimed Today ✓":"Claim Daily Reward";
   document.getElementById("challengeList").innerHTML=state.challengeIds.map(id=>{
-    const c=challengePool.find(x=>x.id===id);if(!c)return "";
-    const p=Math.min(c.goal,state.challengeProgress[id]||0),claimed=state.claimedChallenges.includes(id);
+    const c=challengePool.find(x=>x.id===id);
+    if(!c)return "";
+    const p=Math.min(c.goal,state.challengeProgress[id]||0);
+    const claimed=state.claimedChallenges.includes(id);
     return `<div class="challenge"><div><strong>${c.name}</strong><p>${c.desc}</p><small>${p.toLocaleString()} / ${c.goal.toLocaleString()} · Reward ${moneyText(c.reward)}</small></div><button class="secondary" data-challenge="${id}" ${claimed||p<c.goal?"disabled":""}>${claimed?"Claimed":"Claim"}</button></div>`;
   }).join("");
   document.querySelectorAll("[data-challenge]").forEach(b=>b.addEventListener("click",()=>claimChallenge(b.dataset.challenge)));
 }
+
 function renderAchievements(){
   document.getElementById("achievementGrid").innerHTML=achievementDefinitions.map(([name,desc,check,reward],i)=>{
     const done=state.claimedAchievements.includes(i);
-    return `<article class="achievement ${done?"earned":""}"><div class="achievement-icon">${done?"🏅":"🔒"}</div><div><strong>${name}</strong><p>${desc}</p><small>Reward: ${moneyText(reward)} ${done?"· Claimed":"· "+(check(state)?"Ready to claim":"In progress")}</small></div><button class="secondary" data-achievement="${i}" ${done||!check(state)?"disabled":""}>${done?"Claimed": "Claim"}</button></article>`;
+    return `<article class="achievement ${done?"earned":""}"><div class="achievement-icon">${done?"🏅":"🔒"}</div><div><strong>${name}</strong><p>${desc}</p><small>Reward: ${moneyText(reward)} ${done?"· Claimed":"· "+(check(state)?"Ready to claim":"In progress")}</small></div><button class="secondary" data-achievement="${i}" ${done||!check(state)?"disabled":""}>${done?"Claimed":"Claim"}</button></article>`;
   }).join("");
   document.querySelectorAll("[data-achievement]").forEach(b=>b.addEventListener("click",()=>claimAchievement(Number(b.dataset.achievement))));
 }
+
 function claimAchievement(i){
-  const a=achievementDefinitions[i];if(!a||state.claimedAchievements.includes(i)||!a[2](state))return;
-  state.claimedAchievements.push(i);state.money+=a[3];state.totalEarned+=a[3];updateAll();saveGame();
+  const a=achievementDefinitions[i];
+  if(!a||state.claimedAchievements.includes(i)||!a[2](state))return;
+  state.claimedAchievements.push(i);
+  state.money+=a[3];
+  state.totalEarned+=a[3];
+  updateAll();
+  saveGame();
 }
+
+// FOOD INDEX 2.0 — corrected renderer
 function renderCollection(){
-  const search=document.getElementById("foodSearch").value.toLowerCase();
-  const rarity=document.getElementById("rarityFilter").value;
-  const world=document.getElementById("worldFilter").value;
-  const list=foods.filter(f=>(!search||f.name.toLowerCase().includes(search))&&(rarity==="all"||f.rarity===rarity)&&(world==="all"||f.world===world));
-  document.getElementById("foodCollection").innerHTML=list.map(f=>{
-    const qty=state.inventory[f.name]||0,found=qty>0;
-    return `<article class="food-item ${f.rarity.toLowerCase()}-border ${found?"found":""}"><div>${found?f.emoji:"❔"}</div><strong>${found?f.name:"???"}</strong><span class="rarity ${f.rarity.toLowerCase()}">${f.rarity}</span><small>${f.world} · Owned: ${qty}</small></article>`;
+  const grid = document.getElementById("foodCollection");
+  const empty = document.getElementById("collectionEmpty");
+
+  if (!grid) {
+    console.error("Food Index: #foodCollection is missing from index.html");
+    return;
+  }
+
+  const search = (document.getElementById("foodSearch")?.value || "").trim().toLowerCase();
+  const rarity = document.getElementById("rarityFilter")?.value || "all";
+  const world = document.getElementById("worldFilter")?.value || "all";
+
+  const source = Array.isArray(foods) ? foods : [];
+  const inventory = state?.inventory && typeof state.inventory === "object" ? state.inventory : {};
+
+  const filtered = source.filter(food =>
+    (!search || String(food.name || "").toLowerCase().includes(search)) &&
+    (rarity === "all" || food.rarity === rarity) &&
+    (world === "all" || food.world === world)
+  );
+
+  grid.innerHTML = filtered.map(food => {
+    const qty = Number(inventory[food.name] || 0);
+    const found = qty > 0;
+    const rarityClassName = String(food.rarity || "Common").toLowerCase();
+    const worldName = worldDefinitions.find(w => w.id === food.world)?.name || food.world || "Unknown World";
+
+    return `<article class="food-item ${rarityClassName}-border ${found ? "found" : ""}">
+      <div class="food-emoji">${found ? food.emoji : "❔"}</div>
+      <strong>${found ? food.name : "???"}</strong>
+      <span class="rarity ${rarityClassName}">${food.rarity || "Common"}</span>
+      <small>${worldName} · Owned: ${qty}</small>
+    </article>`;
   }).join("");
-  document.getElementById("collectionEmpty").classList.toggle("hidden",list.length>0);
+
+  if (empty) {
+    empty.textContent = source.length
+      ? "No foods match those filters."
+      : "Food data failed to load. Check that the v0.1.0 script.js is connected.";
+
+    empty.classList.toggle("hidden", filtered.length > 0);
+  }
+
+  console.info(`Food Index rendered: ${filtered.length}/${source.length} foods`);
 }
+
 function renderLegacy(containerId,list,inventory){
   document.getElementById(containerId).innerHTML=list.map(f=>{
     const qty=inventory[f.name]||0;
     return `<article class="food-item ${f.rarity.toLowerCase()}-border ${qty>0?"found":""}"><div>${qty>0?f.emoji:"❔"}</div><strong>${qty>0?f.name:"???"}</strong><span class="rarity ${f.rarity.toLowerCase()}">${f.rarity}</span><small>Owned: ${qty}</small></article>`;
   }).join("");
 }
+
 function renderStats(){
   const rows=[
-    ["Total clicks",state.totalClicks.toLocaleString()],["Total money earned",moneyText(state.totalEarned)],
-    ["Total money spent",moneyText(state.totalSpent)],["Foods discovered",`${ownedCount()} / ${foods.length}`],
-    ["Food copies collected",state.totalFoodsFound.toLocaleString()],["Total upgrades",state.totalUpgrades.toLocaleString()],
-    ["Achievements claimed",`${state.claimedAchievements.length} / 25`],["Daily login streak",`${state.loginStreak} days`],
-    ["Rebirth tokens earned",state.tokens.toLocaleString()],["Worlds unlocked",`${state.unlockedWorlds.length} / 5`]
+    ["Total clicks",state.totalClicks.toLocaleString()],
+    ["Total money earned",moneyText(state.totalEarned)],
+    ["Total money spent",moneyText(state.totalSpent)],
+    ["Foods discovered",`${ownedCount()} / ${foods.length}`],
+    ["Food copies collected",state.totalFoodsFound.toLocaleString()],
+    ["Total upgrades",state.totalUpgrades.toLocaleString()],
+    ["Achievements claimed",`${state.claimedAchievements.length} / 25`],
+    ["Daily login streak",`${state.loginStreak} days`],
+    ["Rebirth tokens earned",state.tokens.toLocaleString()],
+    ["Worlds unlocked",`${state.unlockedWorlds.length} / 5`]
   ];
+
   document.getElementById("statisticsGrid").innerHTML=rows.map(([a,b])=>`<div class="stat-line"><span>${a}</span><strong>${b}</strong></div>`).join("");
 }
+
 function renderRebirth(){
   const req=rebirthRequirement();
   document.getElementById("rebirthTitle").textContent=`Rebirth ${state.rebirths+1}`;
@@ -369,6 +526,7 @@ function renderRebirth(){
   document.getElementById("rebirthBonus").textContent=`+${rebirthBonus()}%`;
   document.getElementById("rebirthButton").disabled=state.money<req;
 }
+
 function updateAll(){
   document.getElementById("money").textContent=moneyText(state.money);
   document.getElementById("foodCount").textContent=`${ownedCount()}/${foods.length}`;
@@ -377,25 +535,59 @@ function updateAll(){
   document.getElementById("tokenCount").textContent=state.tokens.toLocaleString();
   document.getElementById("worldCount").textContent=`${state.unlockedWorlds.length}/5`;
   document.getElementById("clickValue").textContent=moneyText(clickReward());
-  renderBoxes();renderWorlds();renderUpgrades();renderRebirth();renderDaily();renderAchievements();renderCollection();
+
+  renderBoxes();
+  renderWorlds();
+  renderUpgrades();
+  renderRebirth();
+  renderDaily();
+  renderAchievements();
+  renderCollection();
+
   renderLegacy("winterCollection",legacyWinter,state.legacyWinter);
   renderLegacy("christmasCollection",legacyChristmas,state.legacyChristmas);
   renderStats();
 }
+
 function resetGame(){
   if(!confirm("Reset all Food Box Simulator progress? This cannot be undone."))return;
-  localStorage.removeItem(SAVE_KEY);state=createDefaultState();prepareDaily();updateAll();
-  message("Game reset","Your new Food Box Simulator journey starts now.");saveGame();
+  localStorage.removeItem(SAVE_KEY);
+  state=createDefaultState();
+  prepareDaily();
+  updateAll();
+  message("Game reset","Your new Food Box Simulator journey starts now.");
+  saveGame();
 }
+
 function init(){
-  loadGame();prepareDaily();
+  loadGame();
+  prepareDaily();
+
+  // Render the Food Index independently during startup.
+  renderCollection();
+
   document.getElementById("coinButton").addEventListener("click",earnMoney);
   document.getElementById("rebirthButton").addEventListener("click",doRebirth);
   document.getElementById("claimLoginButton").addEventListener("click",claimDaily);
   document.getElementById("resetButton").addEventListener("click",resetGame);
-  ["foodSearch","rarityFilter","worldFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="foodSearch"?"input":"change",renderCollection));
-  updateAll();saveGame();
-  setInterval(()=>{prepareDaily();updateAll();saveGame();},30000);
+
+  ["foodSearch","rarityFilter","worldFilter"].forEach(id => {
+    document.getElementById(id).addEventListener(
+      id==="foodSearch" ? "input" : "change",
+      renderCollection
+    );
+  });
+
+  updateAll();
+  saveGame();
+
+  setInterval(()=>{
+    prepareDaily();
+    updateAll();
+    saveGame();
+  },30000);
+
   window.addEventListener("beforeunload",saveGame);
 }
+
 init();
