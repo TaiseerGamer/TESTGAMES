@@ -1,142 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Food Box Simulator v0.1.0</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coin Clicker & Food Boxes (v0.1.1)</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-glow"></div>
-    <p class="eyebrow">A BIG NEW CHAPTER</p>
-    <h1>🍔 Food Box Simulator</h1>
-    <p>Open boxes. Discover worlds. Build your food empire.</p>
-    <span class="version">VERSION 0.1.0 · MAJOR UPDATE</span>
-  </header>
+    <!-- Ambient Falling Snow -->
+    <div class="snow-container" aria-hidden="true">
+        <div class="snow">❄</div><div class="snow">❅</div><div class="snow">❆</div>
+        <div class="snow">❄</div><div class="snow">❅</div><div class="snow">❆</div>
+        <div class="snow">❄</div><div class="snow">❅</div><div class="snow">❆</div>
+    </div>
 
-  <main>
-    <section class="notice">
-      <strong>🚀 v0.1.0 — THE WORLD EXPANSION</strong>
-      <p>The Winter and Christmas events have ended. Your event foods are safely preserved in the Legacy Events Collection. Your existing money, normal foods, and progress have been carried forward.</p>
-    </section>
-
-    <section class="stats">
-      <div class="stat"><span>💰 Money</span><strong id="money">$0</strong></div>
-      <div class="stat"><span>🍔 Foods discovered</span><strong id="foodCount">0/89</strong></div>
-      <div class="stat"><span>📦 Boxes opened</span><strong id="boxCount">0</strong></div>
-      <div class="stat"><span>♻️ Rebirths</span><strong id="rebirthCount">0</strong></div>
-      <div class="stat"><span>🪙 Rebirth tokens</span><strong id="tokenCount">0</strong></div>
-      <div class="stat"><span>🌍 Worlds unlocked</span><strong id="worldCount">1/5</strong></div>
-    </section>
-
-    <section class="panel click-panel">
-      <div>
-        <p class="eyebrow">EARN MONEY</p>
-        <h2>Make some coins!</h2>
-        <p class="muted">Your current click reward: <strong id="clickValue">$1</strong></p>
-      </div>
-      <button id="coinButton" class="coin" aria-label="Earn money">🪙</button>
-      <p class="muted">Click the coin to earn money. Your upgrades and rebirth bonuses increase each click.</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-title">
-        <div><p class="eyebrow">BOX COLLECTION</p><h2>📦 Food Boxes</h2><p class="muted">Choose a box. Higher-priced boxes improve your rarity odds.</p></div>
-      </div>
-      <div id="boxGrid" class="card-grid"></div>
-    </section>
-
-    <section class="panel">
-      <div class="section-title">
-        <div><p class="eyebrow">EXPLORE</p><h2>🌎 Food Worlds</h2><p class="muted">Unlock new locations and discover their exclusive food collections.</p></div>
-      </div>
-      <div id="worldGrid" class="card-grid"></div>
-    </section>
-
-    <section class="panel">
-      <div class="section-title"><div><p class="eyebrow">PERMANENT PROGRESS</p><h2>♻️ Rebirth</h2><p class="muted">Start your money journey again to earn Rebirth Tokens and permanent bonuses.</p></div></div>
-      <div class="rebirth-card">
-        <div><h3 id="rebirthTitle">Next Rebirth</h3><p id="rebirthInfo" class="muted">Reach the required money to rebirth.</p><p>Current permanent bonus: <strong id="rebirthBonus">+0%</strong> money per click</p></div>
-        <button id="rebirthButton" class="primary" disabled>Rebirth</button>
-      </div>
-      <p class="small-note">A rebirth resets your money and regular box balance only. Discovered foods, world unlocks, upgrades, achievements, and statistics are preserved.</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-title"><div><p class="eyebrow">UPGRADE TREE</p><h2>⚙️ Upgrades</h2><p class="muted">Improve clicking, luck, and box rewards. Each upgrade has 10 levels.</p></div></div>
-      <div id="upgradeGrid" class="card-grid"></div>
-    </section>
-
-    <section class="panel">
-      <div class="section-title"><div><p class="eyebrow">DAILY PROGRESS</p><h2>📅 Login Streak & Challenges</h2><p class="muted">Claim one daily login reward and complete challenges for extra coins.</p></div></div>
-      <div class="daily-layout">
-        <div class="daily-card">
-          <h3>🎁 Daily Login</h3><p id="streakText">Your streak starts today!</p>
-          <strong id="loginReward">$100</strong>
-          <button id="claimLoginButton" class="primary">Claim Daily Reward</button>
+    <div class="container">
+        <!-- LIMITED-TIME EVENT HUB -->
+        <div class="event-hub">
+            <div class="winter-banner">
+                <div class="timer-row">
+                    <span>❄️🎄 <strong>WINTER & PART 2 EVENT ACTIVE — ENDS IN:</strong></span>
+                    <span id="winter-end-countdown" class="countdown-val">Loading...</span>
+                </div>
+            </div>
+            <div class="event-disclaimer">
+                ℹ️ <strong>Disclaimer:</strong> This seasonal event is strictly for introducing new gameplay features and limited-time items, and is not intended as a holiday or religious celebration.
+            </div>
         </div>
-        <div class="daily-card">
-          <h3>🎯 Daily Challenges</h3>
-          <div id="challengeList"></div>
-        </div>
-      </div>
-    </section>
 
-    <section class="panel">
-      <div class="section-title"><div><p class="eyebrow">MILESTONES</p><h2>🏆 Achievements</h2><p class="muted">Complete 25 milestones to earn bonus rewards.</p></div></div>
-      <div id="achievementGrid" class="achievement-grid"></div>
-    </section>
+        <header>
+            <div class="title-row">
+                <h1>Coin & Food Collector</h1>
+                <span class="version-badge" title="Patch v0.1.1: Keyboard clicking (Space), Inventory Filters, Duplicate Counts, Click Tracker & Bug Fixes">v0.1.1</span>
+            </div>
+            <div class="stats">
+                <div class="balance-box">Balance: $<span id="money">0</span></div>
+                <div class="click-power">Click: $<span id="click-value">1</span> <span class="winter-boost" id="boost-label">(❄️ 2x Event)</span></div>
+                <div class="cps-box">Auto: $<span id="cps-value">0</span>/sec</div>
+                <div class="clicks-box">Clicks: <span id="total-clicks">0</span></div>
+            </div>
+        </header>
 
-    <section class="panel">
-      <div class="section-title"><div><p class="eyebrow">YOUR COLLECTION</p><h2>📚 Food Index 2.0</h2><p class="muted">Search foods and filter by rarity or world.</p></div></div>
-      <div class="filters">
-        <input id="foodSearch" type="search" placeholder="Search foods..." aria-label="Search foods">
-        <select id="rarityFilter" aria-label="Filter by rarity"><option value="all">All rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythic</option></select>
-        <select id="worldFilter" aria-label="Filter by world"><option value="all">All worlds</option><option value="Starter">Starter World</option><option value="Candy">Candy World</option><option value="Sushi">Sushi World</option><option value="Tropical">Tropical World</option><option value="Cosmic">Cosmic Food World</option></select>
-      </div>
-      <div id="foodCollection" class="food-grid"></div>
-      <p id="collectionEmpty" class="muted hidden">No foods match those filters.</p>
-    </section>
+        <main>
+            <!-- Coin Clicking Section -->
+            <section class="coin-section">
+                <div class="coin-wrapper" id="coin-wrapper">
+                    <button id="coin-btn" title="Click or press Space for cash!">+$1</button>
+                </div>
+                <p>Click the coin (or press <strong>Space</strong>) to earn money!</p>
+                <div class="bonus-row">
+                    <button id="bonus-btn" class="bonus-btn">🎁 Claim Free Bonus ($100)</button>
+                    <span id="bonus-timer" class="bonus-timer"></span>
+                </div>
+            </section>
 
-    <section class="panel legacy-panel">
-      <div class="section-title"><div><p class="eyebrow">ARCHIVED EVENT ITEMS</p><h2>❄️ Legacy Events Collection</h2><p class="muted">Winter and Christmas foods from v0.0.2 and v0.0.3 are kept here as memories of past events.</p></div></div>
-      <div class="legacy-columns">
-        <div><h3>❄️ Winter Foods</h3><div id="winterCollection" class="food-grid compact-grid"></div></div>
-        <div><h3>🎄 Christmas Foods</h3><div id="christmasCollection" class="food-grid compact-grid"></div></div>
-      </div>
-    </section>
+            <!-- v0.1.0 PERMANENT CORE UPGRADES -->
+            <section class="upgrades-section">
+                <h2>⚙️ Permanent Upgrades <span class="section-tag core-tag">v0.1.0 CORE</span></h2>
+                <div class="upgrades-grid">
+                    <div class="upgrade-card">
+                        <h3>Click Power (+2)</h3>
+                        <p>Level: <span id="click-upg-lvl">0</span> | Permanently adds +$2 base per click.</p>
+                        <button id="buy-click-upg" class="buy-btn">Upgrade ($50)</button>
+                    </div>
+                    <div class="upgrade-card">
+                        <h3>Auto-Clicker (+1/s)</h3>
+                        <p>Level: <span id="auto-upg-lvl">0</span> | Earns money automatically every second.</p>
+                        <button id="buy-auto-upg" class="buy-btn">Upgrade ($75)</button>
+                    </div>
+                </div>
+            </section>
 
-    <section class="panel result-section">
-      <p class="eyebrow">LATEST DISCOVERY</p><h2>🎉 Box Opening Result</h2>
-      <div id="result" class="result"><p class="muted">Open a box to discover a food!</p></div>
-    </section>
+            <!-- Loot Boxes Section -->
+            <section class="shop-section">
+                <h2>📦 Food Boxes</h2>
+                <div class="boxes-grid">
+                    <!-- Core Boxes -->
+                    <div class="box-card">
+                        <h3>Cardboard Box</h3>
+                        <p class="odds">Common: 70% | Rare: 25% | Epic: 4% | Legendary: 1%</p>
+                        <button class="buy-btn" data-box="basic" data-cost="10">Buy ($10)</button>
+                    </div>
+                    <div class="box-card">
+                        <h3>Silver Lunchbox</h3>
+                        <p class="odds">Common: 35% | Rare: 45% | Epic: 15% | Legendary: 5%</p>
+                        <button class="buy-btn" data-box="silver" data-cost="50">Buy ($50)</button>
+                    </div>
+                    <div class="box-card">
+                        <h3>Golden Feast</h3>
+                        <p class="odds">Common: 5% | Rare: 30% | Epic: 40% | Legendary: 20% | Mythic: 5%</p>
+                        <button class="buy-btn" data-box="golden" data-cost="250">Buy ($250)</button>
+                    </div>
+                    <!-- Event Part 1 Box -->
+                    <div class="box-card winter-box">
+                        <span class="event-tag">EVENT PART 1</span>
+                        <h3>❄️ Frostbite Crate</h3>
+                        <p class="odds">Common: 45% | Rare: 35% | Epic: 15% | Mythic: 5%</p>
+                        <button class="buy-btn winter-buy-btn" data-box="winter" data-cost="150" data-event="true">Buy ($150)</button>
+                    </div>
+                    <!-- Event Part 2 Box -->
+                    <div class="box-card part2-box">
+                        <span class="event-tag part2-tag">EVENT PART 2</span>
+                        <h3>🎄 Festive Gift Box</h3>
+                        <p class="odds">Rare: 40% | Epic: 35% | Legendary: 18% | Mythic: 7%</p>
+                        <button class="buy-btn part2-buy-btn" data-box="part2" data-cost="300" data-event="true">Buy ($300)</button>
+                    </div>
+                </div>
+                <div id="unbox-result" class="unbox-result hidden"></div>
+            </section>
 
-    <section class="panel">
-      <div class="section-title"><div><p class="eyebrow">PLAYER RECORD</p><h2>📊 Statistics</h2></div></div>
-      <div id="statisticsGrid" class="statistics-grid"></div>
-    </section>
+            <!-- Unlocked Foods Inventory -->
+            <section class="inventory-section">
+                <div class="inventory-header">
+                    <h2>Unlocked Foods (<span id="unlocked-count">0</span> / <span id="total-count">0</span>)</h2>
+                    <!-- v0.1.1 Filter Tabs -->
+                    <div class="filter-tabs" id="filter-tabs">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="core">Core</button>
+                        <button class="filter-btn" data-filter="winter">❄️ Winter</button>
+                        <button class="filter-btn" data-filter="part2">🎄 Part 2</button>
+                    </div>
+                </div>
+                <p class="subtitle">Each unique food permanently increases your base click value! Duplicates refund 80% of bonus value.</p>
+                <div id="food-grid" class="food-grid"></div>
+            </section>
+        </main>
 
-    <section class="panel patch-notes">
-      <h2>📋 Update Log</h2>
-      <div class="patch-card"><h3>🚀 Version 0.1.0 — The World Expansion</h3>
-        <ul>
-          <li>Added the Rebirth System with permanent click bonuses.</li>
-          <li>Added four unlockable worlds and 60 new foods.</li>
-          <li>Expanded the shop to eight box tiers.</li>
-          <li>Added Food Index 2.0 with search and rarity/world filters.</li>
-          <li>Added daily login streaks and 20 rotating daily challenges.</li>
-          <li>Added 25 achievements with rewards.</li>
-          <li>Added a 10-level upgrade tree for clicking, luck, and box rewards.</li>
-          <li>Added a detailed statistics panel and improved discovery feedback.</li>
-          <li>Archived Winter and Christmas collections while preserving existing saves.</li>
-        </ul>
-      </div>
-    </section>
+        <footer>
+            <span>Patch v0.1.1 • Progress Auto-Saved</span>
+            <button id="reset-btn" class="reset-btn">Reset Save</button>
+        </footer>
+    </div>
 
-    <section class="danger-zone"><button id="resetButton" class="danger">Reset Game</button><p class="small-note">Reset permanently clears this browser's Food Box Simulator save.</p></section>
-  </main>
-  <footer>Food Box Simulator © 2026–2027 · Version 0.1.0</footer>
-  <script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
